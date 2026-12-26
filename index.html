@@ -117,7 +117,6 @@ html[data-theme=light] .btn{color:#fff}
 .adslot .adlabel{display:block;color:var(--mut);font-size:11px;letter-spacing:.04em;margin-bottom:8px}
 .adslot iframe{max-width:100%}
 @media(max-width:760px){.adgrid{grid-template-columns:1fr}}
-.adbox{border:1.5px dashed color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:14px;padding:16px;text-align:center;margin:22px 0;background:color-mix(in srgb,var(--gold) 6%,var(--card))}
 footer{border-top:1px solid var(--line);margin-top:42px;padding:22px 14px;text-align:center;color:var(--mut);font-size:13.5px}
 footer a{margin:0 7px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--mut)}
@@ -306,7 +305,6 @@ const res=CH.filter(c=>c.name.includes(v)||(c.handle&&v.toLowerCase().includes(c
 box.innerHTML=res.map(c=>`<a href="#${c.type==="كلان"?"clan":"channel"}=${c.id}">${av(c)?`<img src="${av(c)}" alt="">`:""}<span>${esc(c.name)}</span><span class="tp">${esc(c.type)} · ${fmt(c.subs)} مشترك</span></a>`).join("")||`<a>لا نتائج مطابقة في قاعدة الموقع</a>`;
 box.hidden=false});
 document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==q)box.hidden=true})}
-const adBox=()=>`<div class="adbox"><b>مساحة إعلانية متاحة — للرعاية تواصل معنا</b><br><a class="btn" style="margin-top:9px" href="https://x.com/ao5vp" target="_blank" rel="noopener">تواصل عبر إكس @ao5vp</a></div>`;
 function viewHome(){const totS=CH.reduce((a,c)=>a+(c.subs||0),0),totV=CH.reduce((a,c)=>a+(c.views||0),0),totVid=CH.reduce((a,c)=>a+(c.videos||0),0);
 const topSubs=sorted(CH,c=>c.subs).slice(0,10);
 const estViews=sorted(CH,c=>EST[c.id]?.views30d).slice(0,5),estGain=sorted(CH,c=>EST[c.id]?.subs30d).slice(0,5);
@@ -330,7 +328,7 @@ ${estViews.length?table(estViews,[["مشاهدات 30 يوماً (تقديري)"
 <h2 class="sec">🚀 الأكثر نمواً آخر 30 يوماً <span class="badge est">تقديري من مواقع إحصائية</span></h2>
 ${estGain.length?table(estGain,[["مشتركين مكتسبين (تقديري)",c=>"+"+fmt(EST[c.id].subs30d)],["المصدر",c=>esc(EST[c.id].source)]]):`<div class="empty">بانتظار بيانات تقديرية موثقة</div>`}
 <p style="color:var(--mut);font-size:13px">النمو الأسبوعي/الشهري الفعلي من قراءاتنا: بانتظار قراءات تاريخية كافية (بدأ الرصد ${HIST.start}).</p>
-${adBox()}
+
 <h2 class="sec">📰 آخر التحديثات <a class="more" href="#news">كل الأخبار ←</a></h2>
 <div class="grid">${NEWS.slice(0,3).map(newsCard).join("")}</div></div>`}
 const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)} · المصدر: ${esc(n.src)}</div><h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p></article>`;
@@ -387,7 +385,7 @@ ${k&&c.type!=="كلان"?`<p>الكلان التابع له: <a href="#clan=${k.
 <h2 class="sec">📊 بيانات تقديرية من مواقع إحصائية</h2>${estBox(c)}
 <h2 class="sec">📈 النمو من قراءاتنا التاريخية</h2>${growthBox(c)}
 <h2 class="sec">🏅 الإنجازات</h2><div class="grid">${badges(c).map(b=>`<div class="rec"><span class="ic">🏅</span><div><b>${b}</b><span>رُصد بتاريخ ${HIST.start} من الأرقام الرسمية</span></div></div>`).join("")||`<div class="empty">لا إنجازات مسجلة بعد</div>`}</div>
-<p style="color:var(--mut);font-size:13px">المصدر الرسمي: YouTube Data API v3 · آخر تحديث: ${upd} · أرقام المشتركين العامة مقربة رسمياً.</p>${adBox()}</div>`}
+<p style="color:var(--mut);font-size:13px">المصدر الرسمي: YouTube Data API v3 · آخر تحديث: ${upd} · أرقام المشتركين العامة مقربة رسمياً.</p></div>`}
 function viewClan(id){const k=byId(id);if(!k||k.type!=="كلان")return `<div class="empty">الكلان غير موجود</div>`;
 const m=members(k);
 return `<div class="fade">${profileHead(k)}${officialKpis(k)}
@@ -400,7 +398,7 @@ ${m.length?table(sorted(m,c=>c.subs),[["المشتركون",c=>fmt(c.subs)],["ا
 <h2 class="sec">📊 بيانات تقديرية من مواقع إحصائية</h2>${estBox(k)}
 <h2 class="sec">📈 النمو من قراءاتنا التاريخية</h2>${growthBox(k)}
 <p><a class="btn" href="#compare">قارن هذا الكلان بغيره ⚔️</a></p>
-<p style="color:var(--mut);font-size:13px">مجاميع الأعضاء محسوبة من أرقام قنواتهم الرسمية المسجلة هنا فقط، وقد لا تشمل كل أعضاء الكلان الفعليين.</p>${adBox()}</div>`}
+<p style="color:var(--mut);font-size:13px">مجاميع الأعضاء محسوبة من أرقام قنواتهم الرسمية المسجلة هنا فقط، وقد لا تشمل كل أعضاء الكلان الفعليين.</p></div>`}
 let cmpIds=["powr","falcons"];
 function viewCompare(){const sel=cmpIds.map(byId).filter(Boolean);
 const metrics=[["المشتركون",c=>c.subs],["المشاهدات",c=>c.views],["الفيديوهات",c=>c.videos],["متوسط المشاهدات",avg],["مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["نمو 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
@@ -451,7 +449,7 @@ function viewServices(){return `<div class="fade"><h2 class="sec">✂️ خدم�
 <p><a class="btn" href="https://www.tiktok.com/@ao5vp" target="_blank" rel="noopener">تيك توك @ao5vp</a>
 <a class="btn ghost" href="https://x.com/ao5vp" target="_blank" rel="noopener">إكس @ao5vp</a>
 <a class="btn ghost" href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">نماذج الشغل يوتيوب @Match29</a></p></div>
-${adBox()}</div>`}
+</div>`}
 function shareChannel(id){const url=location.origin+location.pathname+"#channel="+id;
 if(navigator.share)navigator.share({title:"Arab YouTube Stats",url});else navigator.clipboard?.writeText(url).then(()=>alert("نُسخ رابط القناة"))}
 function shareImage(id){const c=byId(id);if(!c)return;const cv=document.createElement("canvas");cv.width=1200;cv.height=630;const x=cv.getContext("2d");
