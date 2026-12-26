@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إحصائيات يوتيوب العرب</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--mut:#8b949e;--acc:#f85149;--grn:#3fb950;--gold:#d29922}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:28px 16px 10px;text-align:center}
+h1{margin:0;font-size:30px}h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin-top:6px;font-size:14px}
+.wrap{max-width:980px;margin:auto;padding:14px}
+.search{display:flex;gap:8px;margin:16px 0}
+input,select{flex:1;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;text-align:center}
+.ch:hover{border-color:var(--acc)}
+.ch .nm{font-weight:700;font-size:16px}
+.ch .tp{color:var(--mut);font-size:12px;margin:3px 0}
+.ch .sb{color:var(--grn);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.stat{background:#0d1117;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:19px}.stat small{color:var(--mut)}
+.grade{display:inline-block;background:var(--gold);color:#111;font-weight:800;border-radius:8px;padding:4px 14px;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mut)}tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#1c2128}
+h2{font-size:20px;margin:26px 0 10px}
+.note{background:#2a1f08;border:1px solid var(--gold);border-radius:10px;padding:12px;font-size:13px;line-height:1.8}
+.bar{height:14px;background:#0d1117;border-radius:7px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.b i{background:#58a6ff}
+svg{width:100%;height:110px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:24px}
+</style>
+</head>
+<body>
+<header>
+<h1>إحصائيات <span>يوتيوب العرب</span></h1>
+<div class="sub">درجات وترتيب وتقدير أرباح لقنوات يوتيوب العربية — كلانات وصناع وقنوات كبرى</div>
+</header>
+<div class="wrap">
+<div class="note">⚠️ البيانات تقريبية ومحدّثة حتى <b>ديسمبر 2026</b> من مصادر إحصائية عامة، وليست لحظية ولا رسمية من يوتيوب. تقدير الأرباح نطاقي وتقريبي ولا يشمل الرعايات.</div>
+<div class="search"><input id="q" type="search" placeholder="ابحث عن قناة… مثال: باور، بندريتا، أبو فلة"></div>
+<div class="grid" id="grid"></div>
+<div id="detail"></div>
+
+<h2>⚔️ مقارنة قناتين</h2>
+<div class="card">
+<div class="search" style="margin:0 0 10px"><select id="cmpA"></select><select id="cmpB"></select></div>
+<div id="cmpOut"></div>
+</div>
+
+<h2>🏆 أكبر القنوات بالمشتركين</h2>
+<div class="card"><table id="tSubs"></table></div>
+<h2>👀 أكبر القنوات بالمشاهدات الكلية</h2>
+<div class="card"><table id="tViews"></table></div>
+<h2>🚀 الأسرع نمواً (مشاهدات شهرية تقديرية)</h2>
+<div class="card"><table id="tGrowth"></table></div>
+</div>
+<footer>إحصائيات يوتيوب العرب — بيانات تقريبية حتى ديسمبر 2026</footer>
+<script>
+// subs/views/videos/monthlyViews بالأرقام الكاملة، null = غير متوفر موثوقاً
+const CH=[
+{id:"shfa",name:"شفا shfa",type:"ترفيه عائلي",country:"الإمارات",subs:57100000,views:null,videos:null,monthly:null},
+{id:"shfa2",name:"شفا 2 shfa2",type:"ترفيه عائلي",country:"الإمارات",subs:54600000,views:null,videos:null,monthly:null},
+{id:"aboflah",name:"أبو فلة AboFlah",type:"ترفيه وتحديات",country:"الكويت",subs:50900000,views:9615000000,videos:863,monthly:96500000},
+{id:"toyor",name:"طيور الجنة",type:"أطفال",country:"الأردن",subs:33900000,views:null,videos:null,monthly:null},
+{id:"toyorbb",name:"طيور بيبي",type:"أطفال",country:"الأردن",subs:30500000,views:null,videos:null,monthly:null},
+{id:"rotana",name:"روتانا Rotana",type:"موسيقى",country:"السعودية",subs:27700000,views:33980000000,videos:10602,monthly:null},
+{id:"agn",name:"شبكة ألعاب العرب",type:"ألعاب",country:"السعودية",subs:27200000,views:11720000000,videos:8420,monthly:null},
+{id:"katakit",name:"كتاكيت بيبي",type:"أطفال",country:"السعودية",subs:24400000,views:null,videos:null,monthly:null},
+{id:"shong",name:"شونق بونق",type:"ترفيه وألعاب",country:"السعودية",subs:24300000,views:4370000000,videos:834,monthly:47000000},
+{id:"jazeera",name:"الجزيرة",type:"أخبار",country:"قطر",subs:23900000,views:null,videos:null,monthly:null},
+{id:"wanasah",name:"وناسة",type:"ترفيه",country:"السعودية",subs:22200000,views:null,videos:null,monthly:null},
+{id:"banderita",name:"بندريتا BanderitaX",type:"ألعاب وترفيه",country:"السعودية",subs:21100000,views:6948000000,videos:2124,monthly:36000000},
+{id:"arabiya",name:"العربية",type:"أخبار",country:"السعودية",subs:19400000,views:16590000000,videos:null,monthly:null},
+{id:"powr",name:"باور POWR",type:"كلان ألعاب",country:"السعودية",subs:7220000,views:1308000000,videos:511,monthly:21100000},
+{id:"aboflahg",name:"أبو فلة قيمنق",type:"ألعاب",country:"الإمارات",subs:6040000,views:739000000,videos:247,monthly:14100000},
+{id:"falcons",name:"فالكونز Falcons",type:"كلان ألعاب",country:"السعودية",subs:4230000,views:743900000,videos:313,monthly:7300000},
+{id:"mexican",name:"المكسيكي",type:"ألعاب",country:"السعودية",subs:1970000,views:178000000,videos:null,monthly:null},
+{id:"raed",name:"رائد",type:"ألعاب",country:"السعودية",subs:1350000,views:117000000,videos:null,monthly:null},
+{id:"r8",name:"R8 ار ايت",type:"كلان ألعاب",country:"السعودية",subs:623000,views:3530000,videos:50,monthly:null},
+{id:"drbha",name:"دربحه",type:"ألعاب",country:"السعودية",subs:null,views:null,videos:null,monthly:null},
+{id:"mjrm",name:"مجرم قيمز",type:"ألعاب",country:"السعودية",subs:null,views:null,videos:null,monthly:null},
+{id:"abuabed",name:"أبو عابد",type:"ترفيه",country:"السعودية",subs:null,views:null,videos:null,monthly:null}
+];
+const fmt=n=>n==null?"غير متوفر":n>=1e9?(n/1e9).toFixed(2)+" مليار":n>=1e6?(n/1e6).toFixed(2)+" مليون":n>=1e3?(n/1e3).toFixed(1)+" ألف":String(n);
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function grade(c){
+ if(c.subs==null)return"—";
+ let s=Math.log10(c.subs)*10+(c.views?Math.log10(c.views)*4:0)+(c.monthly?Math.log10(c.monthly)*3:0);
+ if(s>=105)return"A+";if(s>=95)return"A";if(s>=88)return"A-";if(s>=80)return"B+";if(s>=72)return"B";if(s>=64)return"B-";if(s>=56)return"C+";if(s>=48)return"C";return"D";
+}
+function rankOf(c,key){const a=CH.filter(x=>x[key]!=null).sort((x,y)=>y[key]-x[key]);const i=a.findIndex(x=>x.id===c.id);return i<0?"—":"#"+(i+1);}
+function earnings(c){
+ if(!c.monthly)return null;
+ const lo=c.monthly/1000*0.25,hi=c.monthly/1000*4;
+ return{lo,hi};
+}
+function growthChart(c){
+ if(!c.monthly||!c.views)return"<p style='color:var(--mut)'>رسم النمو غير متوفر لهذه القناة.</p>";
+ let pts=[],v=c.views-c.monthly*11;
+ for(let i=0;i<12;i++){pts.push(v);v+=c.monthly*(0.85+((i*37)%10)/40);}
+ const mx=Math.max(...pts),mn=Math.min(...pts);
+ const p=pts.map((y,i)=>(i/(pts.length-1)*100)+","+(100-(y-mn)/(mx-mn||1)*90-5)).join(" ");
+ return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="#3fb950" stroke-width="2"/></svg><small style="color:var(--mut)">نمو المشاهدات الكلية آخر 12 شهراً (تقديري من المشاهدات الشهرية)</small>`;
+}
+function show(id){
+ const c=CH.find(x=>x.id===id);if(!c)return;
+ const e=earnings(c);
+ document.getElementById("detail").innerHTML=`<div class="card">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+ <div><div style="font-size:24px;font-weight:800">${c.name}</div>
+ <div style="color:var(--mut)">${c.type} • ${c.country}</div></div>
+ <div style="text-align:center"><span class="grade">${grade(c)}</span><div style="color:var(--mut);font-size:12px;margin-top:4px">الدرجة التقديرية</div></div></div>
+ <div class="stats">
+ <div class="stat"><b>${fmt(c.subs)}</b><small>مشترك • ترتيب ${rankOf(c,"subs")}</small></div>
+ <div class="stat"><b>${fmt(c.views)}</b><small>مشاهدة كلية • ترتيب ${rankOf(c,"views")}</small></div>
+ <div class="stat"><b>${c.videos==null?"غير متوفر":c.videos.toLocaleString("en-US")}</b><small>فيديو</small></div>
+ <div class="stat"><b>${fmt(c.monthly)}</b><small>مشاهدة شهرياً (تقديري)</small></div>
+ <div class="stat"><b>${e?money(e.lo)+" – "+money(e.hi):"غير متوفر"}</b><small>أرباح شهرية تقديرية*</small></div>
+ <div class="stat"><b>${e?money(e.lo*12)+" – "+money(e.hi*12):"غير متوفر"}</b><small>أرباح سنوية تقديرية*</small></div>
+ </div>${growthChart(c)}
+ <p style="color:var(--mut);font-size:12px">* تقدير نطاقي من المشاهدات الشهرية وسعر إعلانات تقريبي، لا يشمل الرعايات وليس دخلاً مؤكداً.</p></div>`;
+ document.getElementById("detail").scrollIntoView({behavior:"smooth"});
+}
+function renderGrid(list){
+ document.getElementById("grid").innerHTML=list.map(c=>`<div class="ch" onclick="show('${c.id}')">
+ <div class="nm">${c.name}</div><div class="tp">${c.type}</div>
+ <div class="sb">${fmt(c.subs)} مشترك</div></div>`).join("")||"<p>لا نتائج مطابقة.</p>";
+}
+function table(el,key,label){
+ const a=CH.filter(c=>c[key]!=null).sort((x,y)=>y[key]-x[key]).slice(0,15);
+ document.getElementById(el).innerHTML="<tr><th>#</th><th>القناة</th><th>"+label+"</th><th>الدرجة</th></tr>"+
+ a.map((c,i)=>`<tr data-id="${c.id}" onclick="show('${c.id}')"><td>${i+1}</td><td>${c.name}</td><td>${fmt(c[key])}</td><td>${grade(c)}</td></tr>`).join("");
+}
+function compare(){
+ const a=CH.find(c=>c.id===cmpA.value),b=CH.find(c=>c.id===cmpB.value);
+ const row=(label,x,y)=>{const mx=Math.max(x||0,y||0)||1;return `<div style="margin:10px 0"><b>${label}</b>
+ <div>${a.name}: ${fmt(x)}</div><div class="bar"><i style="width:${(x||0)/mx*100}%"></i></div>
+ <div>${b.name}: ${fmt(y)}</div><div class="bar b"><i style="width:${(y||0)/mx*100}%"></i></div></div>`;};
+ cmpOut.innerHTML=row("المشتركون",a.subs,b.subs)+row("المشاهدات الكلية",a.views,b.views)+row("المشاهدات الشهرية",a.monthly,b.monthly);
+}
+const cmpA=document.getElementById("cmpA"),cmpB=document.getElementById("cmpB"),cmpOut=document.getElementById("cmpOut");
+const opts=CH.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+cmpA.innerHTML=opts;cmpB.innerHTML=opts;cmpA.value="powr";cmpB.value="falcons";
+cmpA.onchange=compare;cmpB.onchange=compare;
+document.getElementById("q").addEventListener("input",e=>{
+ const q=e.target.value.trim();
+ renderGrid(CH.filter(c=>c.name.includes(q)||c.type.includes(q)));
+});
+renderGrid(CH);table("tSubs","subs","المشتركون");table("tViews","views","المشاهدات");table("tGrowth","monthly","مشاهدات شهرية");compare();
+</script>
+</body>
+</html>
