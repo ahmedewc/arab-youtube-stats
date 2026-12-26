@@ -122,6 +122,18 @@ footer a{margin:0 7px}
 canvas.chart{width:100%;height:190px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 select.cmp{width:100%}
 .fade{animation:fade .28s ease}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+
+.sumstrip{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:16px 0 4px;font-size:14px;color:var(--mut)}
+.sumstrip b{color:var(--txt);font-size:16px}
+.sumstrip .dot{opacity:.45}
+.sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px;margin:6px 0 4px}
+.seccard{display:flex;gap:13px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--txt);transition:transform .15s,border-color .15s}
+.seccard:hover{transform:translateY(-2px);border-color:var(--acc);text-decoration:none}
+.seccard .ic{font-size:27px;flex:none;width:52px;height:52px;display:grid;place-items:center;background:var(--chip);border-radius:14px}
+.seccard b{display:block;font-size:16.5px;line-height:1.4}
+.seccard small{color:var(--mut);font-size:13px;line-height:1.5;display:block}
+.seccard .arr{margin-inline-start:auto;color:var(--mut);font-size:18px;flex:none}
+@media(max-width:640px){.sections{grid-template-columns:1fr 1fr}.seccard{flex-direction:column;align-items:flex-start;gap:9px;padding:15px 13px}.seccard .arr{display:none}.seccard b{font-size:15.5px}.hero{padding-top:20px}table{min-width:0}}
 @media(max-width:640px){nav.main{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}nav.main a{white-space:nowrap}.phead{margin-top:-34px}.phead img.av{width:76px;height:76px}.banner{height:108px}th,td{padding:9px 9px}}
 </style>
 </head>
@@ -299,32 +311,20 @@ const res=CH.filter(c=>c.name.includes(v)||(c.handle&&v.toLowerCase().includes(c
 box.innerHTML=res.map(c=>`<a href="#${c.type==="كلان"?"clan":"channel"}=${c.id}">${av(c)?`<img src="${av(c)}" alt="">`:""}<span>${esc(c.name)}</span><span class="tp">${esc(c.type)} · ${fmt(c.subs)} مشترك</span></a>`).join("")||`<a>لا نتائج مطابقة في قاعدة الموقع</a>`;
 box.hidden=false});
 document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==q)box.hidden=true})}
-function viewHome(){const totS=CH.reduce((a,c)=>a+(c.subs||0),0),totV=CH.reduce((a,c)=>a+(c.views||0),0),totVid=CH.reduce((a,c)=>a+(c.videos||0),0);
-const topSubs=sorted(CH,c=>c.subs).slice(0,10);
-const estViews=sorted(CH,c=>EST[c.id]?.views30d).slice(0,5),estGain=sorted(CH,c=>EST[c.id]?.subs30d).slice(0,5);
+function viewHome(){const topSubs=sorted(CH,c=>c.subs).slice(0,5);
+const secs=[["clans","🛡️","الكلانات",clans.length+" كلانات سعودية وصناعها"],["creators","🎬","صناع المحتوى",creators.length+" صانعاً بأرقامهم الرسمية"],["rankings","🏆","التصنيفات","الأعلى مشتركين ومشاهدات ونمواً"],["compare","⚔️","المقارنة","قارن أي قناتين وجهاً لوجه"],["records","🥇","الأرقام القياسية","أكبر الأرقام والسباقات"],["news","📰","الأخبار","آخر تحديثات الكلانات والصناع"],["favorites","⭐","المفضلة","قنواتك المحفوظة في جهازك"],["services","✂️","خدماتي","قص مقاطع ورعايات"]];
 return `<div class="fade"><section class="hero"><h1>مين الأقوى <span class="g">بالأرقام؟</span></h1>
-<p>منصة إحصائيات الكلانات السعودية وصناعها على يوتيوب — أرقام رسمية من يوتيوب، وتصنيفات ومقارنات وأرقام قياسية.</p>${searchHTML()}</section>
-<div class="kpis">
-<div class="kpi"><b>${CH.length}</b><span>قناة مسجلة</span></div>
-<div class="kpi"><b>${clans.length}</b><span>كلاناً</span></div>
-<div class="kpi"><b>${creators.length}</b><span>صانع محتوى</span></div>
-<div class="kpi"><b>${fmt(totS)}</b><span>إجمالي المشتركين (رسمي)</span></div>
-<div class="kpi"><b>${fmt(totV)}</b><span>إجمالي المشاهدات (رسمي)</span></div>
-<div class="kpi"><b>${fmt(totVid)}</b><span>إجمالي الفيديوهات (رسمي)</span></div></div>
-<div class="note">✅ الأرقام الأساسية رسمية من <b>YouTube Data API v3</b>، آخر تحديث: <b>${upd}</b>. أرقام المشتركين العامة مقربة رسمياً من يوتيوب. البيانات التقديرية موسومة بمصدرها، والنمو الفعلي من قراءات تاريخية نحفظها يومياً منذ ${HIST.start}.</div>
-<h2 class="sec">🛡️ أبرز الكلانات <a class="more" href="#clans">كل الكلانات ←</a></h2>
-<div class="clanrow">${sorted(clans,c=>c.subs).map(c=>`<a class="clanchip" href="#clan=${c.id}">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div class="nm">${esc(c.name.split(" ")[0])}</div><div class="sb">${fmt(c.subs)} مشترك</div></a>`).join("")}</div>
-<h2 class="sec">👑 أعلى القنوات مشتركين <a class="more" href="#rankings">التصنيفات كاملة ←</a></h2>
-${table(topSubs,[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["الفيديوهات",c=>fmt(c.videos)]])}
-<div class="tabs" style="margin-top:18px">${[["rankings","🏆 التصنيفات"],["compare","⚔️ قارن قناتين"],["records","🥇 الأرقام القياسية"],["creators","🎬 صناع المحتوى"],["news","📰 آخر الأخبار"]].map(x=>`<a class="chipbtn" href="#${x[0]}">${x[1]}</a>`).join("")}</div>
-<h2 class="sec">🔥 الأعلى مشاهدة آخر 30 يوماً <span class="badge est">تقديري من مواقع إحصائية</span></h2>
-${estViews.length?table(estViews,[["مشاهدات 30 يوماً (تقديري)",c=>fmt(EST[c.id].views30d)],["المصدر",c=>esc(EST[c.id].source)]]):`<div class="empty">بانتظار بيانات تقديرية موثقة</div>`}
-<h2 class="sec">🚀 الأكثر نمواً آخر 30 يوماً <span class="badge est">تقديري من مواقع إحصائية</span></h2>
-${estGain.length?table(estGain,[["مشتركين مكتسبين (تقديري)",c=>"+"+fmt(EST[c.id].subs30d)],["المصدر",c=>esc(EST[c.id].source)]]):`<div class="empty">بانتظار بيانات تقديرية موثقة</div>`}
-<p style="color:var(--mut);font-size:13px">النمو الأسبوعي/الشهري الفعلي من قراءاتنا: بانتظار قراءات تاريخية كافية (بدأ الرصد ${HIST.start}).</p>
-
-<h2 class="sec">📰 آخر التحديثات <a class="more" href="#news">كل الأخبار ←</a></h2>
-<div class="grid">${NEWS.slice(0,3).map(newsCard).join("")}</div></div>`}
+<p>إحصائيات الكلانات السعودية وصناعها على يوتيوب، بأرقام رسمية تتحدث يومياً.</p>${searchHTML()}</section>
+<div class="sumstrip"><span><b>${CH.length}</b> قناة</span><span class="dot">•</span><span><b>${clans.length}</b> كلاناً</span><span class="dot">•</span><span><b>${creators.length}</b> صانعاً</span><span class="dot">•</span><span>آخر تحديث ${upd}</span></div>
+<h2 class="sec">وش تبي تشوف؟</h2>
+<div class="sections">${secs.map(x=>`<a class="seccard" href="#${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="arr">←</span></a>`).join("")}</div>
+<h2 class="sec">🛡️ أبرز الكلانات <a class="more" href="#clans">عرض الكل ←</a></h2>
+<div class="clanrow">${sorted(clans,c=>c.subs).slice(0,6).map(c=>`<a class="clanchip" href="#clan=${c.id}">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div class="nm">${esc(c.name.split(" ")[0])}</div><div class="sb">${fmt(c.subs)} مشترك</div></a>`).join("")}</div>
+<h2 class="sec">👑 أعلى 5 قنوات <a class="more" href="#rankings">عرض الكل ←</a></h2>
+${table(topSubs,[["المشتركون",c=>fmt(c.subs)]])}
+<h2 class="sec">📰 آخر خبر <a class="more" href="#news">كل الأخبار ←</a></h2>
+<div class="grid">${NEWS.slice(0,1).map(newsCard).join("")}</div>
+<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. التقديرات موسومة بمصدرها في صفحاتها.</p></div>`}
 const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)} · المصدر: ${esc(n.src)}</div><h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p></article>`;
 let rankTab="subs",rankPeriod="total",rankType="all",rankDir=-1,rankQ="";
 const RANKTABS=[["subs","الأعلى مشتركين",c=>c.subs],["views","الأعلى مشاهدات",c=>c.views],["avg","أعلى متوسط مشاهدات",avg],["videos","الأكثر إنتاجاً",c=>c.videos],["views30","مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["gain30","نمو مشتركين 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
