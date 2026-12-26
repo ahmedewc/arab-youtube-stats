@@ -260,7 +260,6 @@ const clans=CH.filter(c=>c.type==="كلان"),creators=CH.filter(c=>c.type!=="ك
 const byId=id=>CH.find(c=>c.id===id);
 const clanOf=c=>{if(c.type==="كلان")return c;const t=c.type.replace("صانع ","");return clans.find(k=>k.name.includes(t)||t.split(" ").some(w=>w.length>2&&k.name.includes(w)))||null};
 const members=k=>creators.filter(c=>{const o=clanOf(c);return o&&o.id===k.id});
-const clanSubs=k=>members(k).reduce((a,c)=>a+(c.subs||0),0),clanViews=k=>members(k).reduce((a,c)=>a+(c.views||0),0);
 const sorted=(arr,f)=>[...arr].filter(c=>f(c)!=null).sort((a,b)=>f(b)-f(a));
 const rankOf=(c,arr,f)=>{const s=sorted(arr,f);const i=s.findIndex(x=>x.id===c.id);return i<0?null:i+1};
 const upd=new Date(DB.updated).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"});
@@ -343,13 +342,13 @@ return `<div class="fade"><h2 class="sec">🏆 التصنيفات</h2>
 ${table(rows,[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["متوسط المشاهدات",c=>fmt(avg(c))],["الفيديوهات",c=>fmt(c.videos)],["القيمة المصنفة",c=>fmt(tab[2](c))]])}
 <p style="color:var(--mut);font-size:13px">التصنيفات التقديرية موسومة في تبويبها ومصدرها في صفحة كل قناة. تصنيفات النمو الفعلي وتحسن الترتيب تظهر بعد توفر قراءات تاريخية كافية.</p></div>`}
 function clanCard(k){const m=members(k);return `<div class="card"><div class="hd">${av(k)?`<img src="${av(k)}" alt="" loading="lazy">`:""}<div><b><a href="#clan=${k.id}" style="color:var(--txt)">${esc(k.name)}</a></b><small>ترتيب الكلان #${rankOf(k,clans,c=>c.subs)||"—"} · ${m.length} صانعاً مسجلاً</small></div>${favBtn(k)}</div>
-<div class="stats"><div><b>${fmt(k.subs)}</b><span>مشتركو القناة</span></div><div><b>${fmt(clanSubs(k))}</b><span>مجموع مشتركي الأعضاء</span></div><div><b>${fmt(clanViews(k))}</b><span>مجموع مشاهدات الأعضاء</span></div></div></div>`}
+<div class="stats"><div><b>${fmt(k.subs)}</b><span>مشتركو قناة الكلان</span></div><div><b>${fmt(k.views)}</b><span>مشاهدات قناة الكلان</span></div><div><b>${fmt(k.videos)}</b><span>فيديوهات قناة الكلان</span></div></div></div>`}
 function viewClans(){return `<div class="fade"><h2 class="sec">🛡️ الكلانات السعودية</h2>
-<p style="color:var(--mut)">مجاميع الأعضاء محسوبة حساباً مباشراً من أرقام قنواتهم الرسمية المسجلة في الموقع.</p>
+<p style="color:var(--mut)">أرقام كل كلان هنا هي أرقام قناته الرسمية وحدها، وكل صانع يظهر برقمه منفصلاً في صفحة كلانه.</p>
 <div class="grid">${sorted(clans,c=>c.subs).map(clanCard).join("")}</div>
-<h2 class="sec">⚔️ تحدي الكلانات — مجموع مشتركي الأعضاء</h2>
-${table(sorted(clans,clanSubs),[["مجموع مشتركي الأعضاء",k=>fmt(clanSubs(k))],["مجموع مشاهدات الأعضاء",k=>fmt(clanViews(k))],["الأعضاء المسجلون",k=>members(k).length]])}
-<p style="color:var(--mut);font-size:13px">معيار التحدي المعلن: مجموع مشتركي قنوات الأعضاء المسجلين في الموقع، بأرقام رسمية من يوتيوب.</p></div>`}
+<h2 class="sec">⚔️ ترتيب الكلانات بقنواتها الرسمية</h2>
+${table(sorted(clans,k=>k.subs),[["مشتركو قناة الكلان",k=>fmt(k.subs)],["مشاهدات قناة الكلان",k=>fmt(k.views)],["الصناع المسجلون",k=>members(k).length]])}
+<p style="color:var(--mut);font-size:13px">الترتيب بمشتركي قناة الكلان الرسمية وحدها، دون جمع أرقام قنوات الصناع.</p></div>`}
 let creatorQ="",creatorClan="all",creatorSort="subs";
 function viewCreators(){let rows=creators.filter(c=>(!creatorQ||c.name.includes(creatorQ))&&(creatorClan==="all"||(clanOf(c)&&clanOf(c).id===creatorClan)));
 rows=sorted(rows,c=>creatorSort==="views"?c.views:creatorSort==="avg"?avg(c):c.subs);
@@ -384,16 +383,15 @@ ${k&&c.type!=="كلان"?`<p>الكلان التابع له: <a href="#clan=${k.
 function viewClan(id){const k=byId(id);if(!k||k.type!=="كلان")return `<div class="empty">الكلان غير موجود</div>`;
 const m=members(k);
 return `<div class="fade">${profileHead(k)}${officialKpis(k)}
-<div class="kpis"><div class="kpi"><b>${fmt(clanSubs(k))}</b><span>مجموع مشتركي الأعضاء (محسوب)</span></div>
-<div class="kpi"><b>${fmt(clanViews(k))}</b><span>مجموع مشاهدات الأعضاء (محسوب)</span></div>
+<div class="kpis">
 <div class="kpi"><b>${m.length}</b><span>صانعاً مسجلاً في الموقع</span></div>
-<div class="kpi"><b>#${rankOf(k,clans,clanSubs)||"—"}</b><span>ترتيب تحدي الكلانات</span></div></div>
+<div class="kpi"><b>#${rankOf(k,clans,c=>c.subs)||"—"}</b><span>ترتيب الكلان بمشتركي قناته</span></div></div>
 <h2 class="sec">👥 أعضاء الكلان مرتبين بالمشتركين</h2>
 ${m.length?table(sorted(m,c=>c.subs),[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["الفيديوهات",c=>fmt(c.videos)]]):`<div class="empty">لا أعضاء مسجلين لهذا الكلان في الموقع بعد — لم نجد قنوات فردية مؤكدة لهم.</div>`}
 <h2 class="sec">📊 بيانات تقديرية من مواقع إحصائية</h2>${estBox(k)}
 <h2 class="sec">📈 النمو من قراءاتنا التاريخية</h2>${growthBox(k)}
 <p><a class="btn" href="#compare">قارن هذا الكلان بغيره ⚔️</a></p>
-<p style="color:var(--mut);font-size:13px">مجاميع الأعضاء محسوبة من أرقام قنواتهم الرسمية المسجلة هنا فقط، وقد لا تشمل كل أعضاء الكلان الفعليين.</p></div>`}
+<p style="color:var(--mut);font-size:13px">أرقام الكلان أعلاه هي أرقام قناته الرسمية وحدها؛ وكل صانع في القائمة برقم قناته منفصلاً، دون جمعها.</p></div>`}
 let cmpIds=["powr","falcons"];
 function viewCompare(){const sel=cmpIds.map(byId).filter(Boolean);
 const metrics=[["المشتركون",c=>c.subs],["المشاهدات",c=>c.views],["الفيديوهات",c=>c.videos],["متوسط المشاهدات",avg],["مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["نمو 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
@@ -420,8 +418,8 @@ ${rec("🚀","أكبر نمو مشتركين 30 يوماً (تقديري)",top(c
 <h2 class="sec">🏁 سباق الوصول إلى مليون مشترك</h2>
 <p style="color:var(--mut);font-size:13.5px">معيار معلن: الأقرب حالياً لمليون مشترك بأرقام رسمية. ${million.length} قناة تجاوزت المليون أصلاً.</p>
 ${table(race,[["المشتركون",c=>fmt(c.subs)],["المتبقي للمليون",c=>fmt(1e6-c.subs)],["التقدم",c=>`<div class="bar"><i style="width:${c.subs/1e4}%"></i></div>`]])}
-<h2 class="sec">⚔️ تحدي الكلانات</h2>
-${table(sorted(clans,clanSubs).slice(0,5),[["مجموع مشتركي الأعضاء",k=>fmt(clanSubs(k))],["الأعضاء",k=>members(k).length]])}
+<h2 class="sec">⚔️ ترتيب الكلانات بقنواتها الرسمية</h2>
+${table(sorted(clans,k=>k.subs).slice(0,5),[["مشتركو قناة الكلان",k=>fmt(k.subs)],["الصناع المسجلون",k=>members(k).length]])}
 <h2 class="sec">🗄️ الأرشيف والرصد التاريخي</h2>
 <div class="note">بدأ الرصد التاريخي الرسمي بتاريخ <b>${HIST.start}</b>، وحفظنا <b>${HIST.readings}</b> قراءة حتى الآن، آخر تحديث ${upd}. لا توجد قراءات قبل بدء الرصد ولا نخترع ماضياً؛ ترتيب الأسبوع/الشهر الماضي والنمو الفعلي يظهران تلقائياً كلما تجمعت قراءات يومية كافية.</div>
 <p style="color:var(--mut);font-size:13px">أرقام النمو الأسبوعي/الشهري/السنوي القياسية وأطول فترة صدارة تحتاج سجل قراءات أطول، وتُحسب من قراءاتنا المحفوظة فقط.</p></div>`}
