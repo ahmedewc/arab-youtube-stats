@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ahmedewc.github.io/arab-youtube-stats/sitemap.xml
+Sitemap: https://clanstats.pages.dev/sitemap.xml
