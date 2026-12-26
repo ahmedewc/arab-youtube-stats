@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إحصائيات الكلانات | بحث ودرجات وترتيب القنوات</title>
-<meta name="description" content="ابحث عن قنوات يوتيوب العربية والكلانات: المشتركين، المشاهدات، الدرجة، الترتيب، تقدير الأرباح والنمو.">
+<meta name="description" content="ابحث عن كلانات فالكونز وباور وبيكس وR8 وصناعها: المشتركين، المشاهدات، الدرجة، الترتيب، تقدير الأرباح والنمو.">
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--ink:#17202a;--mut:#68707a;--line:#e2e7ec;--red:#e62117;--dark:#141a22;--grn:#159947;--gold:#f5a623;--blue:#2470c9}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:26px;line-heigh
 </head>
 <body>
 <div class="top"><div class="topin">
-<div class="logo" onclick="home()">إحصائيات <b>يوتيوب العرب</b><small>كلانات وصناع الساحة فقط</small></div>
+<div class="logo" onclick="home()">إحصائيات <b>يوتيوب العرب</b><small>فالكونز وباور وبيكس وR8 وصناعها فقط</small></div>
 <div class="searchbox">
 <div class="searchrow">
 <select id="platform" aria-label="المنصة"><option>يوتيوب</option></select>
@@ -71,7 +71,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:26px;line-heigh
 <div class="wrap">
 <div id="homeView">
 <div class="hero"><h1>ابحث عن أي كلان أو صانع واعرف أرقامه</h1>
-<p>المشتركون والمشاهدات والدرجة والترتيب وتقدير الأرباح والنمو — للكلانات السعودية وأعضائها وصناع ساحتها فقط.</p></div>
+<p>المشتركون والمشاهدات والدرجة والترتيب وتقدير الأرباح والنمو — لكلانات فالكونز وباور وبيكس وR8 وصناعها فقط.</p></div>
 <div class="note">⚠️ البيانات تقريبية ومحدّثة حتى <b>ديسمبر 2026</b> من مصادر إحصائية عامة، وليست لحظية ولا رسمية من يوتيوب. البحث يعمل داخل قاعدة بيانات الموقع المضمّنة؛ البحث الحي عن أي قناة في العالم يحتاج مفتاح واجهة يوتيوب الرسمية. ما لا يتوفر له رقم موثوق يظهر «غير متوفر».</div>
 <h2>🔥 قنوات مختارة</h2>
 <div class="cards" id="grid"></div>
@@ -101,29 +101,20 @@ const CH=[
 {id:"powr",name:"باور POWR",type:"كلان",country:"السعودية",subs:7220000,views:1308000000,videos:511,monthly:21100000,joined:null,handle:"POWR-Esports"},
 {id:"falcons",name:"فالكونز Falcons",type:"كلان",country:"السعودية",subs:4230000,views:743900000,videos:313,monthly:7300000,joined:null,handle:"TeamFalconsGG"},
 {id:"r8",name:"R8 ار ايت",type:"كلان",country:"السعودية",subs:623000,views:3530000,videos:50,monthly:null,joined:null,handle:null},
-{id:"twisted",name:"تويستد مايندز Twisted Minds",type:"كلان",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"levelone",name:"ليفل ون Level One",type:"كلان",country:"السعودية",subs:100000,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"banderita",name:"بندريتا BanderitaX",type:"صانع من ساحة الكلانات",country:"السعودية",subs:21100000,views:6948000000,videos:2124,monthly:36000000,joined:null,handle:"BanderitaX"},
-{id:"shong",name:"شونق بونق",type:"صانع من ساحة الكلانات",country:"السعودية",subs:24300000,views:4370000000,videos:834,monthly:47000000,joined:null,handle:null},
-{id:"opiilz",name:"صالح oPiiLz",type:"صانع ألعاب",country:"السعودية",subs:10400000,views:3197000000,videos:1834,monthly:24500000,joined:"6 نوفمبر 2011",handle:"opiilz"},
-{id:"d7oomy",name:"دحومي 999",type:"صانع ألعاب",country:"السعودية",subs:10500000,views:1451000000,videos:null,monthly:null,joined:null,handle:"d7oomy999"},
-{id:"ffearfful",name:"FFearFFul فيرفل",type:"صانع ألعاب",country:"السعودية",subs:10900000,views:1633000000,videos:685,monthly:null,joined:null,handle:"FFearFFul"},
-{id:"tmfaisal",name:"TMFaisal فيصل",type:"صانع ألعاب",country:"السعودية",subs:5600000,views:1240000000,videos:1633,monthly:null,joined:null,handle:"tmfaisalx"},
-{id:"mlzlz",name:"ملزلز MLZLZ",type:"صانع ألعاب",country:"السعودية",subs:4100000,views:893000000,videos:1487,monthly:null,joined:null,handle:"osh3lek"},
-{id:"aziz",name:"عزيز أبو عابد",type:"صانع من ساحة الكلانات",country:"السعودية",subs:3500000,views:582000000,videos:1359,monthly:null,joined:null,handle:"aziz14"},
-{id:"obayd",name:"عبيد فوكس Obayd Fox",type:"صانع ألعاب",country:"السعودية",subs:3300000,views:408000000,videos:76,monthly:null,joined:null,handle:"obaydfox"},
-{id:"ayman",name:"أيمن Ayman Az",type:"صانع ألعاب",country:"السعودية",subs:2900000,views:560000000,videos:288,monthly:null,joined:null,handle:"ayzmnz"},
-{id:"mexican",name:"المكسيكي",type:"عضو/صانع كلانات",country:"السعودية",subs:1970000,views:178000000,videos:null,monthly:null,joined:null,handle:null},
-{id:"raed",name:"رايد",type:"عضو/صانع كلانات",country:"السعودية",subs:1350000,views:117000000,videos:null,monthly:null,joined:null,handle:null},
-{id:"drbha",name:"دربحه",type:"عضو/صانع كلانات",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"mjrm",name:"مجرم قيمز ريان",type:"عضو/صانع كلانات",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"abuabed",name:"أبو عابد",type:"صانع من ساحة الكلانات",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"abualsaad",name:"أبو السعد",type:"عضو/صانع كلانات",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"osama",name:"أسامة فايز",type:"عضو/صانع كلانات سابقاً",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"khuloudi",name:"خلودي 25",type:"عضو/صانع كلانات",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"willy",name:"ويلي أبو شمالي",type:"صانع وبودكاست الساحة",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"nwpo",name:"نوبو",type:"عضو/صانع كلانات",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
-{id:"saqr",name:"صقر",type:"صانع من ساحة الكلانات",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null}
+{id:"peaks",name:"بيكس Peaks",type:"كلان",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:"PeaksBase"},
+{id:"banderita",name:"بندريتا BanderitaX",type:"صانع فالكونز",country:"السعودية",subs:21100000,views:6948000000,videos:2124,monthly:36000000,joined:null,handle:"BanderitaX"},
+{id:"shong",name:"شونق بونق",type:"صانع باور",country:"السعودية",subs:24300000,views:4370000000,videos:834,monthly:47000000,joined:null,handle:null},
+{id:"opiilz",name:"صالح oPiiLz",type:"صانع فالكونز",country:"السعودية",subs:10400000,views:3197000000,videos:1834,monthly:24500000,joined:"6 نوفمبر 2011",handle:"opiilz"},
+{id:"d7oomy",name:"دحومي 999",type:"صانع باور",country:"السعودية",subs:10500000,views:1451000000,videos:null,monthly:null,joined:null,handle:"d7oomy999"},
+{id:"ffearfful",name:"FFearFFul فيرفل",type:"صانع باور",country:"السعودية",subs:10900000,views:1633000000,videos:685,monthly:null,joined:null,handle:"FFearFFul"},
+{id:"aziz",name:"عزيز أبو عابد",type:"صانع فالكونز",country:"السعودية",subs:3500000,views:582000000,videos:1359,monthly:null,joined:null,handle:"aziz14"},
+{id:"mexican",name:"المكسيكي",type:"صانع فالكونز",country:"السعودية",subs:1970000,views:178000000,videos:null,monthly:null,joined:null,handle:null},
+{id:"raed",name:"رايد",type:"صانع فالكونز",country:"السعودية",subs:1350000,views:117000000,videos:null,monthly:null,joined:null,handle:null},
+{id:"drbha",name:"دربحه",type:"صانع فالكونز",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
+{id:"mjrm",name:"مجرم قيمز ريان",type:"صانع باور",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
+{id:"abuabed",name:"أبو عابد",type:"صانع باور",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
+{id:"abualsaad",name:"أبو السعد",type:"صانع فالكونز",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
+{id:"khuloudi",name:"خلودي 25",type:"صانع باور",country:"السعودية",subs:null,views:null,videos:null,monthly:null,joined:null,handle:null},
 ];
 const COLORS=["#e62117","#2470c9","#159947","#7b3fe4","#f5a623","#0aa2a2","#d6336c","#5a6b7a"];
 const fmt=n=>n==null?"غير متوفر":n>=1e9?(n/1e9).toFixed(2)+" مليار":n>=1e6?(n/1e6).toFixed(2)+" مليون":n>=1e3?(n/1e3).toFixed(1)+" ألف":String(n);
