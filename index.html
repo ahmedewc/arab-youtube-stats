@@ -179,7 +179,7 @@ const CH=[
 {id:"og",name:"أو جي OG",type:"كلان",country:"السعودية",subs:61600,views:8041443,videos:160,joined:"2025-08-28",handle:"og_teamsa"},
 {id:"batabet",name:"البتابيت ALBatabet",type:"كلان",country:"السعودية",subs:419000,views:48655113,videos:832,joined:"2024-09-30",handle:"albatabet-group"},
 {id:"topz",name:"توبز TOPZ",type:"صانع تي يو",country:"السعودية",subs:9400000,views:1355823886,videos:786,joined:"2012-10-04",handle:"topz"},
-{id:"mody",name:"مودي الأسمر",type:"صانع تي يو",country:"السعودية",subs:4020000,views:314938535,videos:288,joined:"2012-04-16",handle:"mody_alasmr"},
+{id:"mody",name:"مودي الأسمر",type:"صانع مستقل",country:"السعودية",subs:4020000,views:314938535,videos:288,joined:"2012-04-16",handle:"mody_alasmr"},
 {id:"willy",name:"ويلي أبو شمالي W1llyv",type:"صانع تويستد مايندز",country:"السعودية",subs:177000,views:17099945,videos:368,joined:"2018-02-24",handle:"w1llyv"},
 {id:"brain",name:"برين Brain",type:"صانع تويستد مايندز",country:"السعودية",subs:394000,views:104674634,videos:772,joined:"2017-03-24",handle:"owbrain."},
 {id:"saeed",name:"سعيد الوهيبي",type:"صانع بيكس",country:"السعودية",subs:567000,views:72742007,videos:238,joined:"2019-09-10",handle:"saeedalwahbi"},
@@ -277,6 +277,7 @@ const clans=CH.filter(c=>c.type==="كلان"),creators=CH.filter(c=>c.type!=="ك
 const byId=id=>CH.find(c=>c.id===id);
 const clanOf=c=>{if(c.type==="كلان")return c;const t=c.type.replace("صانع ","");return clans.find(k=>k.name.includes(t)||t.split(" ").some(w=>w.length>2&&k.name.includes(w)))||null};
 const members=k=>creators.filter(c=>{const o=clanOf(c);return o&&o.id===k.id});
+const independents=creators.filter(c=>!clanOf(c));
 const sorted=(arr,f)=>[...arr].filter(c=>f(c)!=null).sort((a,b)=>f(b)-f(a));
 const rankOf=(c,arr,f)=>{const s=sorted(arr,f);const i=s.findIndex(x=>x.id===c.id);return i<0?null:i+1};
 const upd=new Date(DB.updated).toLocaleString("ar-SA",{dateStyle:"medium",timeStyle:"short"});
@@ -307,7 +308,7 @@ const mn=Math.min(...vals),mx=Math.max(...vals),pad=(mx-mn)*.15||1;
 x.strokeStyle="#22c55e";x.lineWidth=4;x.beginPath();
 vals.forEach((v,i)=>{const px=30+i*(W-60)/(vals.length-1),py=H-40-((v-mn+pad)/((mx-mn)+2*pad))*(H-80);i?x.lineTo(px,py):x.moveTo(px,py)});
 x.stroke()}
-const NAV=[["home","الرئيسية"],["rankings","التصنيفات"],["clans","الكلانات"],["creators","صناع المحتوى"],["compare","المقارنة"],["records","الأرقام القياسية"],["news","الأخبار والتحديثات"],["favorites","المفضلة"],["services","خدماتي"]];
+const NAV=[["home","الرئيسية"],["rankings","التصنيفات"],["clans","الكلانات"],["creators","صناع المحتوى"],["independent","مستقلون (بدون كلان)"],["compare","المقارنة"],["records","الأرقام القياسية"],["news","الأخبار والتحديثات"],["favorites","المفضلة"],["services","خدماتي"]];
 function renderNav(cur){$("mainNav").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?"on":""}">${n[1]}</a>`).join("")}
 function searchHTML(){return `<div class="searchbox"><input id="q" placeholder="ابحث عن كلان أو صانع محتوى أو الصق رابط قناة…" autocomplete="off"><div class="suggest" id="suggest" hidden></div></div>`}
 function bindSearch(){const q=$("q");if(!q)return;const box=$("suggest");
@@ -317,7 +318,7 @@ box.innerHTML=res.map(c=>`<a href="#${c.type==="كلان"?"clan":"channel"}=${c.
 box.hidden=false});
 document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==q)box.hidden=true})}
 function viewHome(){const topSubs=sorted(CH,c=>c.subs).slice(0,5);
-const secs=[["clans","🛡️","الكلانات",clans.length+" كلانات سعودية وصناعها"],["creators","🎬","صناع المحتوى",creators.length+" صانعاً بأرقامهم الرسمية"],["rankings","🏆","التصنيفات","الأعلى مشتركين ومشاهدات ونمواً"],["compare","⚔️","المقارنة","قارن أي قناتين وجهاً لوجه"],["records","🥇","الأرقام القياسية","أكبر الأرقام والسباقات"],["news","📰","الأخبار","آخر تحديثات الكلانات والصناع"],["favorites","⭐","المفضلة","قنواتك المحفوظة في جهازك"],["services","✂️","خدماتي","قص مقاطع ورعايات"]];
+const secs=[["clans","🛡️","الكلانات",clans.length+" كلانات سعودية وصناعها"],["creators","🎬","صناع المحتوى",creators.length+" صانعاً بأرقامهم الرسمية"],["independent","🧭","مستقلون (بدون كلان)",independents.length+" صناع مستقلين في قائمة خاصة"],["rankings","🏆","التصنيفات","الأعلى مشتركين ومشاهدات ونمواً"],["compare","⚔️","المقارنة","قارن أي قناتين وجهاً لوجه"],["records","🥇","الأرقام القياسية","أكبر الأرقام والسباقات"],["news","📰","الأخبار","آخر تحديثات الكلانات والصناع"],["favorites","⭐","المفضلة","قنواتك المحفوظة في جهازك"],["services","✂️","خدماتي","قص مقاطع ورعايات"]];
 return `<div class="fade"><section class="hero"><h1>مين الأقوى <span class="g">بالأرقام؟</span></h1>
 <p>إحصائيات الكلانات السعودية وصناعها على يوتيوب، بأرقام رسمية تتحدث يومياً.</p>${searchHTML()}</section>
 <div class="sumstrip"><span><b>${CH.length}</b> قناة</span><span class="dot">•</span><span><b>${clans.length}</b> كلاناً</span><span class="dot">•</span><span><b>${creators.length}</b> صانعاً</span><span class="dot">•</span><span>آخر تحديث ${upd}</span></div>
@@ -359,10 +360,15 @@ function viewCreators(){let rows=creators.filter(c=>(!creatorQ||c.name.includes(
 rows=sorted(rows,c=>creatorSort==="views"?c.views:creatorSort==="avg"?avg(c):c.subs);
 return `<div class="fade"><h2 class="sec">🎬 صناع المحتوى</h2>
 <div class="controls"><input placeholder="ابحث عن صانع…" value="${esc(creatorQ)}" oninput="creatorQ=this.value;route(true)">
-<select onchange="creatorClan=this.value;route()"><option value="all">كل الكلانات</option><option value="independent" ${creatorClan==="independent"?"selected":""}>مستقلون (بدون كلان)</option>${clans.map(k=>`<option value="${k.id}" ${creatorClan===k.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select>
+<select onchange="creatorClan=this.value;route()"><option value="all">كل الكلانات</option><option value="independent" ${creatorClan==="independent"?"selected":""}>مستقلون (بدون كلان) (${independents.length})</option>${clans.map(k=>`<option value="${k.id}" ${creatorClan===k.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select>
 <select onchange="creatorSort=this.value;route()"><option value="subs" ${creatorSort==="subs"?"selected":""}>حسب المشتركين</option><option value="views" ${creatorSort==="views"?"selected":""}>حسب المشاهدات</option><option value="avg" ${creatorSort==="avg"?"selected":""}>حسب المتوسط</option></select></div>
 <div class="grid">${rows.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div><b><a href="#channel=${c.id}" style="color:var(--txt)">${esc(c.name)}</a></b><small>${esc(c.type)}</small></div>${favBtn(c)}</div>
 <div class="stats"><div><b>${fmt(c.subs)}</b><span>مشترك</span></div><div><b>${fmt(c.views)}</b><span>مشاهدة</span></div><div><b>${fmt(c.videos)}</b><span>فيديو</span></div></div></div>`).join("")||`<div class="empty">لا نتائج مطابقة</div>`}</div></div>`}
+function viewIndependent(){const rows=sorted(independents,c=>c.subs);
+return `<div class="fade"><h2 class="sec">🧭 مستقلون (بدون كلان)</h2>
+<p style="color:var(--mut)">قائمة خاصة بالصناع المستقلين غير المنتمين لأي كلان (${rows.length}): ${rows.map(c=>esc(c.name)).join("، ")}.</p>
+<div class="grid">${rows.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div><b><a href="#channel=${c.id}" style="color:var(--txt)">${esc(c.name)}</a></b><small>${esc(c.type)} (بدون كلان)</small></div>${favBtn(c)}</div>
+<div class="stats"><div><b>${fmt(c.subs)}</b><span>مشترك</span></div><div><b>${fmt(c.views)}</b><span>مشاهدة</span></div><div><b>${fmt(c.videos)}</b><span>فيديو</span></div></div></div>`).join("")||`<div class="empty">لا مستقلين مسجلين بعد</div>`}</div></div>`}
 function profileHead(c){return `<div class="banner" ${bn(c)?`style="background-image:url(${bn(c)})"`:""}></div>
 <div class="phead">${av(c)?`<img class="av" src="${av(c)}" alt="">`:""}<div><h1>${esc(c.name)}</h1>
 <div class="sub">${esc(c.type)} · ${esc(c.country||"")} ${c.handle?"· @"+esc(c.handle):""} ${c.joined?"· أنشئت "+c.joined:""}</div>
@@ -380,7 +386,7 @@ function officialKpis(c){return `<div class="kpis">
 function viewChannel(id){const c=byId(id);if(!c)return `<div class="empty">القناة غير موجودة في قاعدة الموقع</div>`;
 const k=clanOf(c);
 return `<div class="fade">${profileHead(c)}${officialKpis(c)}
-${k&&c.type!=="كلان"?`<p>الكلان التابع له: <a href="#clan=${k.id}">${esc(k.name)}</a></p>`:""}
+${k&&c.type!=="كلان"?`<p>الكلان التابع له: <a href="#clan=${k.id}">${esc(k.name)}</a></p>`:c.type!=="كلان"?`<p>صانع مستقل (بدون كلان) · <a href="#independent">قائمة المستقلين</a></p>`:""}
 <h2 class="sec">📊 بيانات تقديرية من مواقع إحصائية</h2>${estBox(c)}
 <h2 class="sec">📈 النمو من قراءاتنا التاريخية</h2>${growthBox(c)}
 <h2 class="sec">🏅 الإنجازات</h2><div class="grid">${badges(c).map(b=>`<div class="rec"><span class="ic">🏅</span><div><b>${b}</b><span>رُصد بتاريخ ${HIST.start} من الأرقام الرسمية</span></div></div>`).join("")||`<div class="empty">لا إنجازات مسجلة بعد</div>`}</div>
@@ -463,7 +469,7 @@ x.fillText("Arab YouTube Stats · إحصائيات الكلانات · أرقا�
 const done=()=>{const a=document.createElement("a");a.download="ays-"+id+".png";a.href=cv.toDataURL("image/png");a.click()};
 if(av(c)){const im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(600,70,0,0,7);x.clip();x.restore();done()};im.onerror=done;im.src=av(c)}else done()}
 function route(keepFocus){const h=(location.hash||"#home").slice(1);const[page,arg]=h.split("=");
-const views={home:viewHome,rankings:viewRankings,clans:viewClans,creators:viewCreators,compare:viewCompare,records:viewRecords,news:viewNews,favorites:viewFavorites,services:viewServices};
+const views={home:viewHome,rankings:viewRankings,clans:viewClans,creators:viewCreators,independent:viewIndependent,compare:viewCompare,records:viewRecords,news:viewNews,favorites:viewFavorites,services:viewServices};
 let cur=page,html;
 if(page==="channel"){html=viewChannel(arg);cur=byId(arg)?.type==="كلان"?"clans":"creators"}
 else if(page==="clan"){html=viewClan(arg);cur="clans"}
