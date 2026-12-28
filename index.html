@@ -144,6 +144,61 @@ select.cmp{width:100%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .loading{padding:60px 0;text-align:center;color:var(--mut)}
 @media(max-width:640px){nav.main{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}nav.main a{white-space:nowrap}.phead{margin-top:-34px}.phead img.av{width:76px;height:76px}.banner{height:108px}th,td{padding:9px 9px}}
+
+/* تنظيم الواجهة 2026-12-28: مسافات وبطاقات موحدة وتسلسل واضح */
+:root{--r:16px;--gap:12px;--sec-gap:38px}
+.wrap{padding-bottom:40px}
+.topin{gap:10px;padding-top:9px;padding-bottom:9px}
+nav.main{gap:2px}
+nav.main a{padding:6px 11px;border-radius:999px;white-space:nowrap}
+nav.main a.on{background:var(--acc);color:#06280f}
+html[data-theme=light] nav.main a.on{color:#fff}
+.hero{padding:26px 0 4px}
+.hero p{margin-bottom:16px}
+.updline{display:inline-flex;gap:6px;align-items:center;margin-top:14px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:13px;color:var(--mut)}
+.updline b{color:var(--txt)}
+.block{margin-top:var(--sec-gap)}
+.block:first-of-type{margin-top:22px}
+.sechead{display:flex;align-items:flex-end;gap:10px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sechead h2{margin:0;font-size:21px;line-height:1.35;display:flex;align-items:center;gap:9px}
+.sechead .secsub{color:var(--mut);font-size:13.5px;margin:2px 0 0}
+.sechead .more{margin-inline-start:auto;font-size:13.5px;font-weight:700;white-space:nowrap;padding-bottom:2px}
+h2.sec{margin-top:var(--sec-gap)}
+.kpis{grid-template-columns:repeat(4,1fr);gap:var(--gap);margin:0}
+.kpi{border-radius:var(--r);padding:16px;text-align:center}
+.kpi .ic{font-size:22px;margin-bottom:4px}
+.kpi b{font-size:24px}
+.statstrip{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;color:var(--mut);font-size:13.5px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.statstrip b{color:var(--txt)}
+.sections{grid-template-columns:repeat(3,1fr);gap:var(--gap);margin:0}
+.seccard{border-radius:var(--r);padding:18px 16px}
+.quicklinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--gap)}
+.quicklinks a{flex:1;min-width:150px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 14px;color:var(--txt);font-weight:700;font-size:14.5px}
+.quicklinks a:hover{border-color:var(--acc);text-decoration:none}
+.clanrow{grid-template-columns:repeat(6,1fr);gap:var(--gap)}
+.clanchip{border-radius:var(--r);padding:16px 6px}
+.trendgrid{gap:var(--gap)}
+.trendgrid h3{margin:0 0 10px;font-size:16.5px;display:flex;align-items:center;gap:8px}
+.trendgrid h3 .more{margin-inline-start:auto;font-size:13px;font-weight:700}
+.trendgrid .tblwrap{border-radius:var(--r)}
+.tblwrap,.card,.news,.rec,.empty,canvas.chart{border-radius:var(--r)}
+.grid{gap:var(--gap)}
+.note{border-radius:var(--r);margin:0 0 var(--gap)}
+.footgrid{display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;margin-bottom:10px}
+.footgrid a{margin:0}
+@media(max-width:860px){.sections{grid-template-columns:1fr 1fr}.clanrow{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){
+:root{--sec-gap:30px}
+.kpis{grid-template-columns:1fr 1fr}
+.kpi{padding:13px 8px}.kpi b{font-size:20px}
+.sections{grid-template-columns:1fr 1fr}
+.clanrow{grid-template-columns:repeat(3,1fr)}
+.sechead h2{font-size:19px}
+nav.main{scrollbar-width:none;padding-bottom:6px}
+nav.main::-webkit-scrollbar{display:none}
+.hero{padding-top:18px}
+.quicklinks a{min-width:0;font-size:13.5px;padding:9px 8px}
+}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
 </head>
@@ -169,9 +224,9 @@ select.cmp{width:100%}
 </div>
 </div></section>
 <footer>
-<div><a href="https://www.tiktok.com/@ao5vp" target="_blank" rel="noopener">تيك توك @ao5vp</a>·<a href="https://x.com/ao5vp" target="_blank" rel="noopener">إكس @ao5vp</a>·<a href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">يوتيوب @Match29</a></div>
+<div class="footgrid"><a href="#clans">الكلانات</a><a href="#creators">صناع المحتوى</a><a href="#rankings">التصنيفات</a><a href="#compare">المقارنة</a><a href="#status">حالة البيانات</a></div>
+<div class="footgrid"><a href="https://www.tiktok.com/@ao5vp" target="_blank" rel="noopener">تيك توك @ao5vp</a><a href="https://x.com/ao5vp" target="_blank" rel="noopener">إكس @ao5vp</a><a href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">يوتيوب @Match29</a></div>
 <p>الأرقام الأساسية رسمية من YouTube Data API v3 · البيانات التقديرية موسومة بمصدرها · أرقام المشتركين العامة مقربة رسمياً من يوتيوب</p>
-<p><a href="#status">حالة البيانات</a></p>
 <p>Arab YouTube Stats © 2026 — إحصائيات الكلانات السعودية وصناعها</p>
 </footer>
 <script>
@@ -352,7 +407,7 @@ x.textAlign="center";x.fillText(s[0].t.slice(0,10),px(0)+30,H-24);x.fillText(s[s
 x.strokeStyle="#22c55e";x.lineWidth=4;x.beginPath();
 vals.forEach((v,i)=>{i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v))});x.stroke();
 x.fillStyle="#38bdf8";vals.forEach((v,i)=>{x.beginPath();x.arc(px(i),py(v),6,0,7);x.fill()})}
-const NAV=[["home","الرئيسية"],["rankings","التصنيفات"],["clans","الكلانات"],["creators","صناع المحتوى"],["independent","مستقلون (بدون كلان)"],["compare","المقارنة"],["records","الأرقام القياسية"],["news","الأخبار والتحديثات"],["favorites","المفضلة"],["services","خدماتي"]];
+const NAV=[["home","الرئيسية"],["clans","الكلانات"],["creators","صناع المحتوى"],["independent","المستقلون"],["rankings","التصنيفات"],["compare","المقارنة"],["records","الأرقام القياسية"],["news","الأخبار"],["favorites","المفضلة"],["services","خدماتي"]];
 function renderNav(cur){$("mainNav").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?"on":""}">${n[1]}</a>`).join("")}
 function searchHTML(){return `<div class="searchbox"><input id="q" placeholder="ابحث عن كلان أو صانع محتوى أو الصق رابط قناة…" autocomplete="off"><div class="suggest" id="suggest" hidden></div></div>`}
 function bindSearch(){const q=$("q");if(!q)return;const box=$("suggest");
@@ -365,35 +420,43 @@ function viewHome(){const topSubs=sorted(CH,c=>c.subs).slice(0,5);
 const totSubs=CH.reduce((a,c)=>a+(c.subs||0),0),totViews=CH.reduce((a,c)=>a+(c.views||0),0),totVideos=CH.reduce((a,c)=>a+(c.videos||0),0);
 const growTop=sorted(creators,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0).slice(0,5);
 const trendTop=sorted(CH,c=>gainViews(c,null)).filter(c=>gainViews(c,null)>0).slice(0,5);
-const secs=[["clans","🛡️","الكلانات",clans.length+" كلانات سعودية وصناعها"],["creators","🎬","صناع المحتوى",creators.length+" صانعاً بأرقامهم الرسمية"],["independent","🧭","مستقلون (بدون كلان)",independents.length+" صناع مستقلين في قائمة خاصة"],["rankings","🏆","التصنيفات","الأعلى مشتركين ومشاهدات ونمواً"],["compare","⚔️","المقارنة","قارن أي قناتين وجهاً لوجه"],["records","🥇","الأرقام القياسية","أكبر الأرقام والسباقات"],["news","📰","الأخبار","آخر تحديثات الكلانات والصناع"],["favorites","⭐","المفضلة","قنواتك المحفوظة في جهازك"],["services","✂️","خدماتي","قص مقاطع ورعايات"]];
+const secs=[["clans","🛡️","الكلانات",clans.length+" كلانات سعودية وصناعها"],["creators","🎬","صناع المحتوى",creators.length+" صانعاً بأرقامهم الرسمية"],["independent","🧭","مستقلون (بدون كلان)",independents.length+" صناع في قائمة خاصة"],["rankings","🏆","التصنيفات","الأعلى مشتركين ومشاهدات ونمواً"],["compare","⚔️","المقارنة","قارن أي قناتين وجهاً لوجه"],["records","🥇","الأرقام القياسية","أكبر الأرقام والسباقات"]];
+const head=(t,sub,more)=>`<div class="sechead"><div><h2>${t}</h2>${sub?`<p class="secsub">${sub}</p>`:""}</div>${more||""}</div>`;
 return `<div class="fade"><section class="hero"><h1>مين الأقوى <span class="g">بالأرقام؟</span></h1>
-<p>إحصائيات الكلانات السعودية وصناعها على يوتيوب، بأرقام رسمية تتحدث يومياً.</p>${searchHTML()}</section>
+<p>إحصائيات الكلانات السعودية وصناعها على يوتيوب، بأرقام رسمية تتحدث يومياً.</p>${searchHTML()}
+<div class="updline">🕐 آخر تحديث <b>${upd}</b> · ${CH.length} قناة مرصودة</div></section>
+<section class="block">${head("📊 نظرة سريعة","إجماليات كل القنوات المرصودة في الموقع")}
 <div class="kpis">
-<div class="kpi"><span class="ic">🎬</span><b>${creators.length}</b><span>صانع محتوى مرصود</span></div>
+<div class="kpi"><span class="ic">🎬</span><b>${creators.length}</b><span>صانع محتوى</span></div>
 <div class="kpi"><span class="ic">🛡️</span><b>${clans.length}</b><span>كلاناً سعودياً</span></div>
-<div class="kpi"><span class="ic">👥</span><b>${fmt(totSubs)}</b><span>مجموع مشتركي كل القنوات المرصودة</span></div>
-<div class="kpi"><span class="ic">👀</span><b>${fmt(totViews)}</b><span>مجموع مشاهدات كل القنوات المرصودة</span></div>
-<div class="kpi"><span class="ic">🎞️</span><b>${fmt(totVideos)}</b><span>مجموع فيديوهات القنوات المرصودة</span></div>
-<div class="kpi"><span class="ic">🕐</span><b>${HIST.readings}</b><span>قراءة تاريخية · آخر تحديث ${upd}</span></div>
+<div class="kpi"><span class="ic">👥</span><b>${fmt(totSubs)}</b><span>مجموع المشتركين</span></div>
+<div class="kpi"><span class="ic">👀</span><b>${fmt(totViews)}</b><span>مجموع المشاهدات</span></div>
 </div>
-<h2 class="sec">وش تبي تشوف؟</h2>
+<div class="statstrip"><span>🎞️ الفيديوهات <b>${fmt(totVideos)}</b></span><span>🗄️ قراءات تاريخية <b>${HIST.readings}</b></span><span>منذ بدء الرصد <b>${HIST.start}</b></span></div>
+</section>
+<section class="block">${head("🧭 وش تبي تشوف؟","اختر القسم اللي يهمك")}
 <div class="sections">${secs.map(x=>`<a class="seccard" href="#${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="arr">←</span></a>`).join("")}</div>
-<h2 class="sec">🛡️ أفضل الكلانات <a class="more" href="#clans">عرض الكل ←</a></h2>
+<div class="quicklinks"><a href="#news">📰 الأخبار والتحديثات</a><a href="#favorites">⭐ المفضلة</a><a href="#services">✂️ خدماتي</a></div>
+</section>
+<section class="block">${head("👑 الأقوى الآن","أفضل الكلانات وأعلى القنوات بالمشتركين",`<a class="more" href="#rankings">كل التصنيفات ←</a>`)}
 <div class="clanrow">${sorted(clans,c=>c.subs).slice(0,6).map(c=>`<a class="clanchip" href="#clan=${c.id}">${av(c)?`<img src="${av(c)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`:""}<div class="nm">${esc(c.name.split(" ")[0])}</div><div class="sb">${fmt(c.subs)} مشترك</div></a>`).join("")}</div>
-<div class="trendgrid">
-<div><h2 class="sec">🚀 الأكثر نمواً <a class="more" href="#rankings">التصنيفات ←</a></h2>
-${growTop.length?table(growTop,[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))]]):`<div class="empty">بانتظار قراءات تاريخية كافية لإظهار النمو الفعلي.</div>`}
-<p style="color:var(--mut);font-size:12.5px">نمو فعلي من قراءاتنا الرسمية منذ بدء الرصد ${HIST.start}، لا تقديرات.</p></div>
-<div><h2 class="sec">🔥 ترند المشاهدات <a class="more" href="#rankings">التصنيفات ←</a></h2>
-${trendTop.length?table(trendTop,[["مشاهدات مكتسبة فعلياً",c=>`<span class="pos">${sgn(gainViews(c,null))}</span>`]]):`<div class="empty">بانتظار قراءات تاريخية كافية لإظهار الترند الفعلي.</div>`}
-<p style="color:var(--mut);font-size:12.5px">مشاهدات مكتسبة فعلياً منذ بدء الرصد ${HIST.start}. الترند اليومي/الأسبوعي يتضح أكثر مع تراكم القراءات اليومية.</p></div>
-</div>
-<h2 class="sec">👑 أعلى 5 قنوات <a class="more" href="#rankings">عرض الكل ←</a></h2>
+<h3 style="margin:18px 0 10px;font-size:16.5px">أعلى 5 قنوات</h3>
 ${table(topSubs,[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)]])}
-<h2 class="sec">📰 آخر تحديثات الإحصائيات <a class="more" href="#news">كل الأخبار ←</a></h2>
+</section>
+<section class="block">${head("🚀 النمو والترند","نمو فعلي من قراءاتنا الرسمية منذ بدء الرصد "+HIST.start+"، لا تقديرات",`<a class="more" href="#rankings">التصنيفات ←</a>`)}
+<div class="trendgrid">
+<div><h3>🚀 الأكثر نمواً بالمشتركين</h3>
+${growTop.length?table(growTop,[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))]]):`<div class="empty">بانتظار قراءات تاريخية كافية لإظهار النمو الفعلي.</div>`}</div>
+<div><h3>🔥 ترند المشاهدات</h3>
+${trendTop.length?table(trendTop,[["مشاهدات مكتسبة فعلياً",c=>`<span class="pos">${sgn(gainViews(c,null))}</span>`]]):`<div class="empty">بانتظار قراءات تاريخية كافية لإظهار الترند الفعلي.</div>`}</div>
+</div>
+<p style="color:var(--mut);font-size:12.5px;margin:10px 0 0">الترند اليومي/الأسبوعي يتضح أكثر مع تراكم القراءات اليومية.</p>
+</section>
+<section class="block">${head("📰 آخر التحديثات","آخر جمع رسمي للأرقام وأحدث خبر",`<a class="more" href="#news">كل الأخبار ←</a>`)}
 <div class="note">آخر جمع رسمي للأرقام: <b>${upd}</b> · ${CH.length} قناة محدثة · ${HIST.readings} قراءة تاريخية محفوظة منذ ${HIST.start} · <a href="#status">حالة البيانات</a></div>
 <div class="grid">${NEWS.slice(0,1).map(newsCard).join("")}</div>
-<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. مجاميع الرئيسية هي مجموع كل القنوات المرصودة، وليست رقماً لأي كلان. التقديرات موسومة بمصدرها في صفحاتها.</p></div>`}
+<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. مجاميع الرئيسية هي مجموع كل القنوات المرصودة، وليست رقماً لأي كلان. التقديرات موسومة بمصدرها في صفحاتها.</p>
+</section></div>`}
 const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)} · المصدر: ${esc(n.src)}</div><h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p></article>`;
 let rankTab="subs",rankPeriod="total",rankType="all",rankDir=-1,rankQ="";
 const RANKTABS=[["subs","الأعلى مشتركين",c=>c.subs],["views","الأعلى مشاهدات",c=>c.views],["gain","نمو المشتركين (فعلي)",c=>gainSubs(c,periodDays())],["gainpct","نسبة النمو (فعلي)",c=>gainPct(c,periodDays())],["vgain","مشاهدات مكتسبة (فعلي)",c=>gainViews(c,periodDays())],["avg","أعلى متوسط مشاهدات",avg],["videos","الأكثر إنتاجاً",c=>c.videos],["views30","مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["gain30","نمو مشتركين 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
