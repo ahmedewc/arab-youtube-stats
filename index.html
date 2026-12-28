@@ -359,6 +359,13 @@ spanDays:Math.max(0,Math.round((lastT-new Date(first.t).getTime())/864e5))}}
 const gainSubs=(c,days)=>growthIn(c,days,"subs")?.abs??null;
 const gainViews=(c,days)=>growthIn(c,days,"views")?.abs??null;
 const gainPct=(c,days)=>growthIn(c,days,"subs")?.pct??null;
+const dayKey=t=>String(t).slice(0,10);
+function dailyGain(c,field){const sr=(SERIES[c.id]||[]).filter(r=>r[field]!=null);if(sr.length<2)return null;
+const last=sr[sr.length-1],ld=dayKey(last.t);const prev=[...sr].reverse().find(r=>dayKey(r.t)<ld);
+if(!prev)return null;return{abs:last[field]-prev[field],from:dayKey(prev.t),to:ld}}
+const dSubs=c=>dailyGain(c,"subs")?.abs??null;
+const dViews=c=>dailyGain(c,"views")?.abs??null;
+const dVideos=c=>dailyGain(c,"videos")?.abs??null;
 const sgn=n=>n==null?"غير متوفر":(n>0?"+":"")+fmt(n);
 const sgnFull=n=>n==null?"غير متوفر":(n>0?"+":"")+full(n);
 const pctFmt=p=>p==null?"غير متوفر":(p>0?"+":"")+p.toFixed(2)+"٪";
@@ -407,7 +414,7 @@ x.textAlign="center";x.fillText(s[0].t.slice(0,10),px(0)+30,H-24);x.fillText(s[s
 x.strokeStyle="#22c55e";x.lineWidth=4;x.beginPath();
 vals.forEach((v,i)=>{i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v))});x.stroke();
 x.fillStyle="#38bdf8";vals.forEach((v,i)=>{x.beginPath();x.arc(px(i),py(v),6,0,7);x.fill()})}
-const NAV=[["home","الرئيسية"],["clans","الكلانات"],["creators","صناع المحتوى"],["independent","المستقلون"],["rankings","التصنيفات"],["compare","المقارنة"],["records","الأرقام القياسية"],["news","الأخبار"],["favorites","المفضلة"],["services","خدماتي"]];
+const NAV=[["home","الرئيسية"],["creators","صناع المحتوى"],["clans","الكلانات"],["independent","المستقلون"],["rankings","الترتيب"],["compare","المقارنات"],["history","الإحصائيات التاريخية"],["records","الأرقام القياسية"],["news","الأخبار"],["favorites","المفضلة"],["services","خدماتي"]];
 function renderNav(cur){$("mainNav").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?"on":""}">${n[1]}</a>`).join("")}
 function searchHTML(){return `<div class="searchbox"><input id="q" placeholder="ابحث عن كلان أو صانع محتوى أو الصق رابط قناة…" autocomplete="off"><div class="suggest" id="suggest" hidden></div></div>`}
 function bindSearch(){const q=$("q");if(!q)return;const box=$("suggest");
@@ -416,46 +423,58 @@ const nv=normAr(v);const res=CH.filter(c=>normAr(c.name).includes(nv)||(c.handle
 box.innerHTML=res.map(c=>`<a href="#${c.type==="كلان"?"clan":"channel"}=${c.id}">${av(c)?`<img src="${av(c)}" alt="">`:""}<span>${esc(c.name)}</span><span class="tp">${esc(c.type)} · ${fmt(c.subs)} مشترك</span></a>`).join("")||`<a>لا نتائج مطابقة في قاعدة الموقع</a>`;
 box.hidden=false});
 document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==q)box.hidden=true})}
-function viewHome(){const topSubs=sorted(CH,c=>c.subs).slice(0,5);
-const totSubs=CH.reduce((a,c)=>a+(c.subs||0),0),totViews=CH.reduce((a,c)=>a+(c.views||0),0),totVideos=CH.reduce((a,c)=>a+(c.videos||0),0);
-const growTop=sorted(creators,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0).slice(0,5);
-const trendTop=sorted(CH,c=>gainViews(c,null)).filter(c=>gainViews(c,null)>0).slice(0,5);
-const secs=[["clans","🛡️","الكلانات",clans.length+" كلانات سعودية وصناعها"],["creators","🎬","صناع المحتوى",creators.length+" صانعاً بأرقامهم الرسمية"],["independent","🧭","مستقلون (بدون كلان)",independents.length+" صناع في قائمة خاصة"],["rankings","🏆","التصنيفات","الأعلى مشتركين ومشاهدات ونمواً"],["compare","⚔️","المقارنة","قارن أي قناتين وجهاً لوجه"],["records","🥇","الأرقام القياسية","أكبر الأرقام والسباقات"]];
+function viewHome(){
+const withDaily=CH.filter(c=>dSubs(c)!=null);
+const dayTo=withDaily.length?dailyGain(withDaily[0],"subs").to:null;
+const dayFrom=withDaily.length?dailyGain(withDaily[0],"subs").from:null;
+const dayLabel=dayTo?new Date(dayTo+"T12:00:00").toLocaleDateString("ar-SA",{weekday:"long",day:"numeric",month:"long"}):"";
+const topCreatorSubs=sorted(creators,c=>dSubs(c)).filter(c=>dSubs(c)>0).slice(0,5);
+const topCreatorViews=sorted(creators,c=>dViews(c)).filter(c=>dViews(c)>0).slice(0,5);
+const clanDaily=sorted(clans,c=>dSubs(c));
+const topClan=clanDaily.filter(c=>dSubs(c)>0).slice(0,5);
+const biggest=sorted(CH,c=>dSubs(c)).filter(c=>dSubs(c)>0)[0]||null;
+const creatorRankToday=sorted(creators,c=>dSubs(c)).slice(0,10);
+const sumD=(arr,f)=>arr.reduce((a,c)=>a+(f(c)||0),0);
+const risers=withDaily.filter(c=>dSubs(c)>0).length;
+const newVideos=sumD(withDaily,c=>Math.max(0,dVideos(c)||0));
 const head=(t,sub,more)=>`<div class="sechead"><div><h2>${t}</h2>${sub?`<p class="secsub">${sub}</p>`:""}</div>${more||""}</div>`;
-return `<div class="fade"><section class="hero"><h1>مين الأقوى <span class="g">بالأرقام؟</span></h1>
-<p>إحصائيات الكلانات السعودية وصناعها على يوتيوب، بأرقام رسمية تتحدث يومياً.</p>${searchHTML()}
-<div class="updline">🕐 آخر تحديث <b>${upd}</b> · ${CH.length} قناة مرصودة</div></section>
-<section class="block">${head("📊 نظرة سريعة","إجماليات كل القنوات المرصودة في الموقع")}
+const pos=n=>`<span class="${n>0?"pos":n<0?"neg":""}">${sgn(n)}</span>`;
+const secs=[["creators","🎬","صناع المحتوى","كل الصناع وترتيبهم وإحصائياتهم"],["clans","🛡️","الكلانات","كل الكلانات وإحصائياتها وترتيبها"],["independent","🧭","المستقلون","صناع بدون كلان في قائمة خاصة"],["rankings","🏆","الترتيب","الترتيب العام بالمشتركين والمشاهدات والنمو"],["compare","⚔️","المقارنات","قارن صناعاً وكلانات وجهاً لوجه"],["history","📈","الإحصائيات التاريخية","نمو المشتركين والمشاهدات بالفترات السابقة"]];
+return `<div class="fade"><section class="hero"><h1>إحصائيات <span class="g">اليوم</span></h1>
+<p>هنا تجد أبرز إحصائيات وتغيرات اليوم لصناع المحتوى والكلانات، بأرقام رسمية من يوتيوب.</p>${searchHTML()}
+<div class="updline">🕐 آخر تحديث <b>${upd}</b>${dayLabel?` · يوم الرصد <b>${dayLabel}</b>`:""}</div></section>
+${withDaily.length?`<section class="block">${head("📊 ملخص تغيرات اليوم","مقارنة آخر قراءة رسمية "+(dayTo||"")+" بآخر قراءة في اليوم السابق "+(dayFrom||"")+" · "+withDaily.length+" من "+CH.length+" قناة لديها قراءتان")}
 <div class="kpis">
-<div class="kpi"><span class="ic">🎬</span><b>${creators.length}</b><span>صانع محتوى</span></div>
-<div class="kpi"><span class="ic">🛡️</span><b>${clans.length}</b><span>كلاناً سعودياً</span></div>
-<div class="kpi"><span class="ic">👥</span><b>${fmt(totSubs)}</b><span>مجموع المشتركين</span></div>
-<div class="kpi"><span class="ic">👀</span><b>${fmt(totViews)}</b><span>مجموع المشاهدات</span></div>
+<div class="kpi"><span class="ic">👥</span><b>${pos(sumD(withDaily,dSubs))}</b><span>زيادة مشتركي كل القنوات المرصودة اليوم</span></div>
+<div class="kpi"><span class="ic">👀</span><b>${pos(sumD(withDaily,dViews))}</b><span>مشاهدات مكتسبة اليوم</span></div>
+<div class="kpi"><span class="ic">🚀</span><b>${risers}</b><span>قناة زاد مشتركوها اليوم</span></div>
+<div class="kpi"><span class="ic">🎞️</span><b>+${fmt(newVideos)}</b><span>فيديو جديد اليوم</span></div>
 </div>
-<div class="statstrip"><span>🎞️ الفيديوهات <b>${fmt(totVideos)}</b></span><span>🗄️ قراءات تاريخية <b>${HIST.readings}</b></span><span>منذ بدء الرصد <b>${HIST.start}</b></span></div>
+${biggest?`<div class="note">🔥 أكبر ارتفاع يومي بالمشتركين: <a href="#${biggest.type==="كلان"?"clan":"channel"}=${biggest.id}"><b>${esc(biggest.name)}</b></a> زاد <b>${sgnFull(dSubs(biggest))}</b> مشترك اليوم.</div>`:""}
 </section>
-<section class="block">${head("🧭 وش تبي تشوف؟","اختر القسم اللي يهمك")}
-<div class="sections">${secs.map(x=>`<a class="seccard" href="#${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="arr">←</span></a>`).join("")}</div>
-<div class="quicklinks"><a href="#news">📰 الأخبار والتحديثات</a><a href="#favorites">⭐ المفضلة</a><a href="#services">✂️ خدماتي</a></div>
-</section>
-<section class="block">${head("👑 الأقوى الآن","أفضل الكلانات وأعلى القنوات بالمشتركين",`<a class="more" href="#rankings">كل التصنيفات ←</a>`)}
-<div class="clanrow">${sorted(clans,c=>c.subs).slice(0,6).map(c=>`<a class="clanchip" href="#clan=${c.id}">${av(c)?`<img src="${av(c)}" alt="${esc(c.name)}" loading="lazy" decoding="async">`:""}<div class="nm">${esc(c.name.split(" ")[0])}</div><div class="sb">${fmt(c.subs)} مشترك</div></a>`).join("")}</div>
-<h3 style="margin:18px 0 10px;font-size:16.5px">أعلى 5 قنوات</h3>
-${table(topSubs,[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)]])}
-</section>
-<section class="block">${head("🚀 النمو والترند","نمو فعلي من قراءاتنا الرسمية منذ بدء الرصد "+HIST.start+"، لا تقديرات",`<a class="more" href="#rankings">التصنيفات ←</a>`)}
+<section class="block">${head("🚀 الأكثر زيادة اليوم","من قراءاتنا الرسمية الفعلية، لا تقديرات")}
 <div class="trendgrid">
-<div><h3>🚀 الأكثر نمواً بالمشتركين</h3>
-${growTop.length?table(growTop,[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))]]):`<div class="empty">بانتظار قراءات تاريخية كافية لإظهار النمو الفعلي.</div>`}</div>
-<div><h3>🔥 ترند المشاهدات</h3>
-${trendTop.length?table(trendTop,[["مشاهدات مكتسبة فعلياً",c=>`<span class="pos">${sgn(gainViews(c,null))}</span>`]]):`<div class="empty">بانتظار قراءات تاريخية كافية لإظهار الترند الفعلي.</div>`}</div>
+<div><h3>👥 أكثر الصناع زيادة بالمشتركين اليوم</h3>
+${topCreatorSubs.length?table(topCreatorSubs,[["زيادة اليوم",c=>pos(dSubs(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا زيادة مشتركين مسجلة اليوم بعد.</div>`}</div>
+<div><h3>👀 أكثر الصناع زيادة بالمشاهدات اليوم</h3>
+${topCreatorViews.length?table(topCreatorViews,[["مشاهدات اليوم",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا مشاهدات مكتسبة مسجلة اليوم بعد.</div>`}</div>
 </div>
-<p style="color:var(--mut);font-size:12.5px;margin:10px 0 0">الترند اليومي/الأسبوعي يتضح أكثر مع تراكم القراءات اليومية.</p>
+<h3 style="margin:18px 0 10px;font-size:16.5px">🛡️ أكثر الكلانات نمواً اليوم</h3>
+${topClan.length?table(topClan,[["زيادة مشتركي قناة الكلان اليوم",c=>pos(dSubs(c))],["مشاهدات اليوم",c=>pos(dViews(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا نمو مسجل لقنوات الكلانات اليوم بعد، أرقام المشتركين الرسمية مقربة من يوتيوب.</div>`}
 </section>
-<section class="block">${head("📰 آخر التحديثات","آخر جمع رسمي للأرقام وأحدث خبر",`<a class="more" href="#news">كل الأخبار ←</a>`)}
-<div class="note">آخر جمع رسمي للأرقام: <b>${upd}</b> · ${CH.length} قناة محدثة · ${HIST.readings} قراءة تاريخية محفوظة منذ ${HIST.start} · <a href="#status">حالة البيانات</a></div>
-<div class="grid">${NEWS.slice(0,1).map(newsCard).join("")}</div>
-<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. مجاميع الرئيسية هي مجموع كل القنوات المرصودة، وليست رقماً لأي كلان. التقديرات موسومة بمصدرها في صفحاتها.</p>
+<section class="block">${head("🏆 ترتيب نمو اليوم","الصناع والكلانات حسب زيادة المشتركين اليوم",`<a class="more" href="#rankings">الترتيب العام ←</a>`)}
+<div class="trendgrid">
+<div><h3>🎬 ترتيب الصناع حسب نمو اليوم</h3>
+${table(creatorRankToday,[["زيادة اليوم",c=>pos(dSubs(c))],["مشاهدات اليوم",c=>pos(dViews(c))]])}</div>
+<div><h3>🛡️ ترتيب الكلانات حسب نمو اليوم</h3>
+${table(clanDaily,[["زيادة اليوم",c=>pos(dSubs(c))],["مشاهدات اليوم",c=>pos(dViews(c))]])}</div>
+</div>
+<p style="color:var(--mut);font-size:12.5px;margin:10px 0 0">أرقام الكلان هي أرقام قناته الرسمية وحدها، وكل صانع برقمه منفصلاً. القنوات بلا قراءة في اليوم السابق لا تظهر في نمو اليوم حتى تكتمل قراءاتها.</p>
+</section>`:`<section class="block"><div class="empty">بانتظار قراءات يومين متتاليين لإظهار إحصائيات اليوم الفعلية.</div></section>`}
+<section class="block">${head("🧭 تبحث عن المزيد من الإحصائيات؟","استكشف الأقسام من القائمة العلوية للوصول إلى صفحات صناع المحتوى والكلانات والترتيب والمقارنات والإحصائيات التاريخية")}
+<div class="sections">${secs.map(x=>`<a class="seccard" href="#${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="arr">←</span></a>`).join("")}</div>
+<div class="quicklinks"><a href="#records">🥇 الأرقام القياسية</a><a href="#news">📰 الأخبار والتحديثات</a><a href="#favorites">⭐ المفضلة</a><a href="#services">✂️ خدماتي</a></div>
+<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. نمو اليوم محسوب من قراءاتنا المحفوظة فقط.</p>
 </section></div>`}
 const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)} · المصدر: ${esc(n.src)}</div><h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p></article>`;
 let rankTab="subs",rankPeriod="total",rankType="all",rankDir=-1,rankQ="";
@@ -585,6 +604,17 @@ function viewServices(){return `<div class="fade"><h2 class="sec">✂️ خدم�
 <a class="btn ghost" href="https://x.com/ao5vp" target="_blank" rel="noopener">إكس @ao5vp</a>
 <a class="btn ghost" href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">نماذج الشغل يوتيوب @Match29</a></p></div>
 </div>`}
+function viewHistory(){
+const spanD=Math.max(0,Math.round((new Date(HIST.last)-new Date(HIST.start))/864e5));
+const win=(days,label)=>{const rows=sorted(CH,c=>gainSubs(c,days)).filter(c=>gainSubs(c,days)>0).slice(0,5);
+return `<div><h3>📈 نمو آخر ${label}</h3>${rows.length?table(rows,[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,days))}</span>`],["مشاهدات مكتسبة",c=>sgn(gainViews(c,days))]]):`<div class="empty">بانتظار قراءات كافية لهذه الفترة.</div>`}</div>`};
+return `<div class="fade"><h2 class="sec">📈 الإحصائيات التاريخية</h2>
+<p style="color:var(--mut)">نمو المشتركين والمشاهدات من قراءاتنا الرسمية المحفوظة منذ ${HIST.start} (${HIST.readings} قراءة، آخرها ${upd}). لا بيانات مخترعة: الفترات الأطول تكتمل تلقائياً مع القراءات اليومية${spanD<90?`، والمتاح فعلياً حتى الآن ${spanD} يوم منذ بدء الرصد`:""}.</p>
+<div class="trendgrid">${win(7,"7 أيام")}${win(30,"30 يوماً")}</div>
+<div class="trendgrid" style="margin-top:12px">${win(90,"90 يوماً")}
+<div><h3>🗄️ منذ بدء الرصد</h3>${table(sorted(CH,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0).slice(0,5),[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))],["مشاهدات مكتسبة",c=>sgn(gainViews(c,null))]])}</div></div>
+<div class="quicklinks"><a href="#rankings">🏆 الترتيب العام</a><a href="#home">📊 إحصائيات اليوم</a><a href="#status">🗄️ حالة البيانات</a></div>
+</div>`}
 function viewStatus(){const withSeries=CH.filter(c=>seriesOf(c).length>=2).length;
 const withEst=CH.filter(c=>EST[c.id]).length;
 return `<div class="fade"><h2 class="sec">🩺 حالة البيانات</h2>
@@ -616,7 +646,7 @@ x.fillText("Arab YouTube Stats · إحصائيات الكلانات · أرقا�
 const done=()=>{const a=document.createElement("a");a.download="ays-"+id+".png";a.href=cv.toDataURL("image/png");a.click()};
 if(av(c)){const im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(600,70,0,0,7);x.clip();x.restore();done()};im.onerror=done;im.src=av(c)}else done()}
 function route(keepFocus){const h=(location.hash||"#home").slice(1);const[page,arg]=h.split("=");
-const views={home:viewHome,rankings:viewRankings,clans:viewClans,creators:viewCreators,independent:viewIndependent,compare:viewCompare,records:viewRecords,news:viewNews,favorites:viewFavorites,services:viewServices,status:viewStatus};
+const views={home:viewHome,rankings:viewRankings,clans:viewClans,creators:viewCreators,independent:viewIndependent,compare:viewCompare,history:viewHistory,records:viewRecords,news:viewNews,favorites:viewFavorites,services:viewServices,status:viewStatus};
 let cur=page,html;
 if(page==="channel"){html=viewChannel(arg);cur=byId(arg)?.type==="كلان"?"clans":"creators"}
 else if(page==="clan"){html=viewClan(arg);cur="clans"}
