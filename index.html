@@ -361,8 +361,11 @@ const gainViews=(c,days)=>growthIn(c,days,"views")?.abs??null;
 const gainPct=(c,days)=>growthIn(c,days,"subs")?.pct??null;
 const dayKey=t=>String(t).slice(0,10);
 function dailyGain(c,field){const sr=(SERIES[c.id]||[]).filter(r=>r[field]!=null);if(sr.length<2)return null;
-const last=sr[sr.length-1],ld=dayKey(last.t);const prev=[...sr].reverse().find(r=>dayKey(r.t)<ld);
-if(!prev)return null;return{abs:last[field]-prev[field],from:dayKey(prev.t),to:ld}}
+const last=sr[sr.length-1],lastT=new Date(last.t).getTime();
+// قراءة المقارنة: أحدث قراءة قبل الأخيرة بـ20 ساعة على الأقل (الهدف نحو 24 ساعة)، لا آخر قراءة بتاريخ تقويمي سابق
+let prev=[...sr].reverse().find(r=>lastT-new Date(r.t).getTime()>=20*36e5);
+if(!prev)prev=sr[0];if(prev===last)return null;
+return{abs:last[field]-prev[field],from:prev.t,to:last.t,hours:(lastT-new Date(prev.t).getTime())/36e5}}
 const dSubs=c=>dailyGain(c,"subs")?.abs??null;
 const dViews=c=>dailyGain(c,"views")?.abs??null;
 const dVideos=c=>dailyGain(c,"videos")?.abs??null;
@@ -425,9 +428,12 @@ box.hidden=false});
 document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==q)box.hidden=true})}
 function viewHome(){
 const withDaily=CH.filter(c=>dSubs(c)!=null);
-const dayTo=withDaily.length?dailyGain(withDaily[0],"subs").to:null;
-const dayFrom=withDaily.length?dailyGain(withDaily[0],"subs").from:null;
-const dayLabel=dayTo?new Date(dayTo+"T12:00:00").toLocaleDateString("ar-SA",{weekday:"long",day:"numeric",month:"long"}):"";
+const gains=withDaily.map(c=>dailyGain(c,"subs"));
+const fmtDT=t=>new Date(t).toLocaleString("ar-SA",{timeZone:"Asia/Riyadh",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
+const hrsSorted=gains.map(g=>g.hours).sort((a,b)=>a-b);
+const medHrs=hrsSorted.length?hrsSorted[Math.floor(hrsSorted.length/2)]:0;
+const periodText=medHrs>=44?`آخر ${Math.round(medHrs/24)} أيام تقريباً`:`آخر ${Math.round(medHrs)} ساعة تقريباً`;
+const rangeText=gains.length?`من ${fmtDT(gains.map(g=>g.from).sort()[0])} إلى ${fmtDT(gains.map(g=>g.to).sort().slice(-1)[0])} بتوقيت الرياض`:"";
 const topCreatorSubs=sorted(creators,c=>dSubs(c)).filter(c=>dSubs(c)>0).slice(0,5);
 const topCreatorViews=sorted(creators,c=>dViews(c)).filter(c=>dViews(c)>0).slice(0,5);
 const clanDaily=sorted(clans,c=>dSubs(c));
@@ -440,41 +446,42 @@ const newVideos=sumD(withDaily,c=>Math.max(0,dVideos(c)||0));
 const head=(t,sub,more)=>`<div class="sechead"><div><h2>${t}</h2>${sub?`<p class="secsub">${sub}</p>`:""}</div>${more||""}</div>`;
 const pos=n=>`<span class="${n>0?"pos":n<0?"neg":""}">${sgn(n)}</span>`;
 const secs=[["creators","🎬","صناع المحتوى","كل الصناع وترتيبهم وإحصائياتهم"],["clans","🛡️","الكلانات","كل الكلانات وإحصائياتها وترتيبها"],["independent","🧭","المستقلون","صناع بدون كلان في قائمة خاصة"],["rankings","🏆","الترتيب","الترتيب العام بالمشتركين والمشاهدات والنمو"],["compare","⚔️","المقارنات","قارن صناعاً وكلانات وجهاً لوجه"],["history","📈","الإحصائيات التاريخية","نمو المشتركين والمشاهدات بالفترات السابقة"]];
-return `<div class="fade"><section class="hero"><h1>إحصائيات <span class="g">اليوم</span></h1>
-<p>هنا تجد أبرز إحصائيات وتغيرات اليوم لصناع المحتوى والكلانات، بأرقام رسمية من يوتيوب.</p>${searchHTML()}
-<div class="updline">🕐 آخر تحديث <b>${upd}</b>${dayLabel?` · يوم الرصد <b>${dayLabel}</b>`:""}</div></section>
-${withDaily.length?`<section class="block">${head("📊 ملخص تغيرات اليوم","مقارنة آخر قراءة رسمية "+(dayTo||"")+" بآخر قراءة في اليوم السابق "+(dayFrom||"")+" · "+withDaily.length+" من "+CH.length+" قناة لديها قراءتان")}
+return `<div class="fade"><section class="hero"><h1>إحصائيات <span class="g">آخر تحديث</span></h1>
+<p>هنا تجد أبرز تغيرات ${periodText} لصناع المحتوى والكلانات، بأرقام رسمية من يوتيوب.</p>${searchHTML()}
+<div class="updline">🕐 آخر تحديث <b>${upd}</b>${rangeText?` · فترة المقارنة <b>${rangeText}</b>`:""}</div></section>
+${withDaily.length?`<section class="block">${head("📊 ملخص تغيرات الفترة","مقارنة آخر قراءة رسمية بقراءة قبلها بنحو يوم ("+rangeText+") · "+withDaily.length+" من "+CH.length+" قناة لديها قراءتان")}
 <div class="kpis">
-<div class="kpi"><span class="ic">👥</span><b>${pos(sumD(withDaily,dSubs))}</b><span>زيادة مشتركي كل القنوات المرصودة اليوم</span></div>
-<div class="kpi"><span class="ic">👀</span><b>${pos(sumD(withDaily,dViews))}</b><span>مشاهدات مكتسبة اليوم</span></div>
-<div class="kpi"><span class="ic">🚀</span><b>${risers}</b><span>قناة زاد مشتركوها اليوم</span></div>
-<div class="kpi"><span class="ic">🎞️</span><b>+${fmt(newVideos)}</b><span>فيديو جديد اليوم</span></div>
+<div class="kpi"><span class="ic">👥</span><b>${pos(sumD(withDaily,dSubs))}</b><span>زيادة الرقم المعلن لمشتركي كل القنوات المرصودة في الفترة</span></div>
+<div class="kpi"><span class="ic">👀</span><b>${pos(sumD(withDaily,dViews))}</b><span>مشاهدات مكتسبة في الفترة</span></div>
+<div class="kpi"><span class="ic">🚀</span><b>${risers}</b><span>قناة ارتفع رقم مشتركيها المعلن في الفترة</span></div>
+<div class="kpi"><span class="ic">🎞️</span><b>+${fmt(newVideos)}</b><span>فيديو جديد في الفترة</span></div>
 </div>
-${biggest?`<div class="note">🔥 أكبر ارتفاع يومي بالمشتركين: <a href="#${biggest.type==="كلان"?"clan":"channel"}=${biggest.id}"><b>${esc(biggest.name)}</b></a> زاد <b>${sgnFull(dSubs(biggest))}</b> مشترك اليوم.</div>`:""}
+${biggest?`<div class="note">🔥 أكبر قفزة برقم المشتركين المعلن في الفترة: <a href="#${biggest.type==="كلان"?"clan":"channel"}=${biggest.id}"><b>${esc(biggest.name)}</b></a> زاد <b>${sgnFull(dSubs(biggest))}</b> في الرقم المعلن خلال الفترة.</div>`:""}
+<div class="note">⚠️ ليش القفزات 10 آلاف؟ يوتيوب ينشر عدد المشتركين مقرباً لثلاثة أرقام فقط: القناة بين مليون و10 ملايين يتحرك رقمها المعلن بخطوات 10,000، فقفزة ‎+10,000‎ تعني أن الرقم تجاوز حد التقريب التالي، وليست بالضرورة 10 آلاف مشترك جديد فعلياً في الفترة؛ الزيادة الحقيقية قد تكون أقل بكثير ولا يعرفها إلا صاحب القناة. أما المشاهدات فأرقامها دقيقة غير مقربة.</div>
 </section>
-<section class="block">${head("🚀 الأكثر زيادة اليوم","من قراءاتنا الرسمية الفعلية، لا تقديرات")}
+<section class="block">${head("🚀 الأكثر زيادة في الفترة","من قراءاتنا الرسمية الفعلية ("+periodText+")، لا تقديرات")}
 <div class="trendgrid">
-<div><h3>👥 أكثر الصناع زيادة بالمشتركين اليوم</h3>
-${topCreatorSubs.length?table(topCreatorSubs,[["زيادة اليوم",c=>pos(dSubs(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا زيادة مشتركين مسجلة اليوم بعد.</div>`}</div>
-<div><h3>👀 أكثر الصناع زيادة بالمشاهدات اليوم</h3>
-${topCreatorViews.length?table(topCreatorViews,[["مشاهدات اليوم",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا مشاهدات مكتسبة مسجلة اليوم بعد.</div>`}</div>
+<div><h3>👥 أكثر الصناع زيادة برقم المشتركين المعلن في الفترة</h3>
+${topCreatorSubs.length?table(topCreatorSubs,[["زيادة الفترة",c=>pos(dSubs(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا زيادة برقم المشتركين المعلن مسجلة في الفترة بعد.</div>`}</div>
+<div><h3>👀 أكثر الصناع زيادة بالمشاهدات في الفترة</h3>
+${topCreatorViews.length?table(topCreatorViews,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا مشاهدات مكتسبة مسجلة في الفترة بعد.</div>`}</div>
 </div>
-<h3 style="margin:18px 0 10px;font-size:16.5px">🛡️ أكثر الكلانات نمواً اليوم</h3>
-${topClan.length?table(topClan,[["زيادة مشتركي قناة الكلان اليوم",c=>pos(dSubs(c))],["مشاهدات اليوم",c=>pos(dViews(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا نمو مسجل لقنوات الكلانات اليوم بعد، أرقام المشتركين الرسمية مقربة من يوتيوب.</div>`}
+<h3 style="margin:18px 0 10px;font-size:16.5px">🛡️ أكثر الكلانات نمواً في الفترة</h3>
+${topClan.length?table(topClan,[["زيادة رقم مشتركي قناة الكلان المعلن في الفترة",c=>pos(dSubs(c))],["مشاهدات الفترة",c=>pos(dViews(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا نمو مسجل لقنوات الكلانات في الفترة بعد، أرقام المشتركين الرسمية مقربة من يوتيوب.</div>`}
 </section>
-<section class="block">${head("🏆 ترتيب نمو اليوم","الصناع والكلانات حسب زيادة المشتركين اليوم",`<a class="more" href="#rankings">الترتيب العام ←</a>`)}
+<section class="block">${head("🏆 ترتيب نمو الفترة","الصناع والكلانات حسب زيادة رقم المشتركين المعلن في الفترة",`<a class="more" href="#rankings">الترتيب العام ←</a>`)}
 <div class="trendgrid">
-<div><h3>🎬 ترتيب الصناع حسب نمو اليوم</h3>
-${table(creatorRankToday,[["زيادة اليوم",c=>pos(dSubs(c))],["مشاهدات اليوم",c=>pos(dViews(c))]])}</div>
-<div><h3>🛡️ ترتيب الكلانات حسب نمو اليوم</h3>
-${table(clanDaily,[["زيادة اليوم",c=>pos(dSubs(c))],["مشاهدات اليوم",c=>pos(dViews(c))]])}</div>
+<div><h3>🎬 ترتيب الصناع حسب نمو الفترة</h3>
+${table(creatorRankToday,[["زيادة الفترة",c=>pos(dSubs(c))],["مشاهدات الفترة",c=>pos(dViews(c))]])}</div>
+<div><h3>🛡️ ترتيب الكلانات حسب نمو الفترة</h3>
+${table(clanDaily,[["زيادة الفترة",c=>pos(dSubs(c))],["مشاهدات الفترة",c=>pos(dViews(c))]])}</div>
 </div>
-<p style="color:var(--mut);font-size:12.5px;margin:10px 0 0">أرقام الكلان هي أرقام قناته الرسمية وحدها، وكل صانع برقمه منفصلاً. القنوات بلا قراءة في اليوم السابق لا تظهر في نمو اليوم حتى تكتمل قراءاتها.</p>
-</section>`:`<section class="block"><div class="empty">بانتظار قراءات يومين متتاليين لإظهار إحصائيات اليوم الفعلية.</div></section>`}
+<p style="color:var(--mut);font-size:12.5px;margin:10px 0 0">أرقام الكلان هي أرقام قناته الرسمية وحدها، وكل صانع برقمه منفصلاً. القنوات بلا قراءة مقارنة قبل نحو يوم لا تظهر في نمو الفترة حتى تكتمل قراءاتها.</p>
+</section>`:`<section class="block"><div class="empty">بانتظار قراءتين بفارق نحو يوم لإظهار نمو الفترة الفعلي.</div></section>`}
 <section class="block">${head("🧭 تبحث عن المزيد من الإحصائيات؟","استكشف الأقسام من القائمة العلوية للوصول إلى صفحات صناع المحتوى والكلانات والترتيب والمقارنات والإحصائيات التاريخية")}
 <div class="sections">${secs.map(x=>`<a class="seccard" href="#${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="arr">←</span></a>`).join("")}</div>
 <div class="quicklinks"><a href="#records">🥇 الأرقام القياسية</a><a href="#news">📰 الأخبار والتحديثات</a><a href="#favorites">⭐ المفضلة</a><a href="#services">✂️ خدماتي</a></div>
-<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. نمو اليوم محسوب من قراءاتنا المحفوظة فقط.</p>
+<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. نمو الفترة محسوب من قراءاتنا المحفوظة فقط، وفترته معروضة بأوقاتها الفعلية أعلاه.</p>
 </section></div>`}
 const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)} · المصدر: ${esc(n.src)}</div><h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p></article>`;
 let rankTab="subs",rankPeriod="total",rankType="all",rankDir=-1,rankQ="";
@@ -613,7 +620,7 @@ return `<div class="fade"><h2 class="sec">📈 الإحصائيات التاري
 <div class="trendgrid">${win(7,"7 أيام")}${win(30,"30 يوماً")}</div>
 <div class="trendgrid" style="margin-top:12px">${win(90,"90 يوماً")}
 <div><h3>🗄️ منذ بدء الرصد</h3>${table(sorted(CH,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0).slice(0,5),[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))],["مشاهدات مكتسبة",c=>sgn(gainViews(c,null))]])}</div></div>
-<div class="quicklinks"><a href="#rankings">🏆 الترتيب العام</a><a href="#home">📊 إحصائيات اليوم</a><a href="#status">🗄️ حالة البيانات</a></div>
+<div class="quicklinks"><a href="#rankings">🏆 الترتيب العام</a><a href="#home">📊 إحصائيات آخر تحديث</a><a href="#status">🗄️ حالة البيانات</a></div>
 </div>`}
 function viewStatus(){const withSeries=CH.filter(c=>seriesOf(c).length>=2).length;
 const withEst=CH.filter(c=>EST[c.id]).length;
