@@ -214,6 +214,26 @@ details.morebox .note{margin:0}
 .chips .badge{font-size:13px;padding:5px 12px}
 .seccard{padding:15px 14px}.seccard .ic{width:46px;height:46px;font-size:23px}
 @media(max-width:640px){.kpi b{font-size:21px}.block{margin-top:24px}}
+/* ترتيب بأسلوب Social Blade داخل هوية ClanStats (2026-12-29) */
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.pod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;color:var(--txt)}
+.pod:hover{border-color:var(--acc);text-decoration:none}
+.pod img{width:58px;height:58px;border-radius:50%;object-fit:cover}
+.pod .medal{font-size:22px;display:block}.pod b{display:block;margin-top:4px}.pod small{color:var(--mut);display:block}
+.pod .pv{font-weight:800;font-size:19px;margin-top:5px}
+.pod.p1{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.tblwrap.sb{overflow-x:auto}
+table.sbtable{min-width:820px}
+table.sbtable th{position:sticky;top:0;z-index:1}
+table.sbtable td{padding:9px 12px}
+table.sbtable tr.top1{background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+table.sbtable tr.top2{background:color-mix(in srgb,#c0c8d8 10%,var(--card))}
+table.sbtable tr.top3{background:color-mix(in srgb,#d08a4e 12%,var(--card))}
+table.sbtable .chan img{width:42px;height:42px}
+.ytlink{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-weight:700;white-space:nowrap}
+.ytlink:hover{border-color:var(--red);text-decoration:none}
+.controls .minf{flex:0 1 150px;min-width:120px}
+@media(max-width:640px){.podium{grid-template-columns:1fr 1fr 1fr;gap:7px}.pod{padding:10px 5px}.pod img{width:44px;height:44px}.pod b{font-size:13px}.pod .pv{font-size:15px}table.sbtable{min-width:720px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
 </head>
@@ -491,22 +511,51 @@ ${clanDaily.length?tableMore(clanDaily,[["مشاهدات الفترة",c=>pos(dV
 
 </section></div>`}
 const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)}</div><h3>${esc(n.title)}</h3>${moreBox(`<p>${esc(n.desc)}</p><p class="shortnote">المصدر: ${esc(n.src)}</p>`)}</article>`;
-let rankTab="subs",rankPeriod="total",rankType="all",rankDir=-1,rankQ="";
+let rankTab="subs",rankPeriod="total",rankType="all",rankDir=1,rankQ="",rankClan="all",rankMinSubs="",rankMinViews="",rankMinVideos="";
 const RANKTABS=[["subs","الأعلى مشتركين",c=>c.subs],["views","الأعلى مشاهدات",c=>c.views],["gain","نمو المشتركين (فعلي)",c=>gainSubs(c,periodDays())],["gainpct","نسبة النمو (فعلي)",c=>gainPct(c,periodDays())],["vgain","مشاهدات مكتسبة (فعلي)",c=>gainViews(c,periodDays())],["avg","أعلى متوسط مشاهدات",avg],["videos","الأكثر إنتاجاً",c=>c.videos],["views30","مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["gain30","نمو مشتركين 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
+function clanNameOf(c){if(c.type==="كلان")return"—";const k=clanOf(c);return k?k.name:"مستقل"}
+function sbTable(rows,tab){const extra=!["subs","views","videos"].includes(rankTab);
+const metric=c=>{const v=tab[2](c);if(v==null)return"غير متوفر";if(rankTab==="gainpct")return pctFmt(v);if(["gain","vgain","gain30"].includes(rankTab))return`<span class="${v>=0?"pos":"neg"}">${sgn(v)}</span>`;return fmt(v)};
+return `<div class="tblwrap sb"><table class="sbtable"><thead><tr><th>#</th><th>القناة</th><th>الكلان</th><th>المشتركون</th><th>المشاهدات</th><th>الفيديوهات</th>${extra?`<th>${tab[1]}</th>`:""}<th>يوتيوب</th></tr></thead><tbody>${rows.map((c,i)=>{const k=c.type==="كلان"?null:clanOf(c);
+return `<tr class="${rankDir>0&&i<3?"top"+(i+1):""}"><td class="rank"><span class="medal">${medal(i)}</span></td>
+<td><a class="chan" href="#${c.type==="كلان"?"clan":"channel"}=${c.id}">${av(c)?`<img src="${av(c)}" alt="${esc(c.name)}" loading="lazy">`:""}<span>${esc(c.name)}<small>${c.handle?"@"+esc(c.handle):esc(c.type)}</small></span></a></td>
+<td>${c.type==="كلان"?"—":k?`<a href="#clan=${k.id}">${esc(k.name)}</a>`:`<a href="#independent">مستقل</a>`}</td>
+<td class="num" title="${full(c.subs)}"><b>${fmt(c.subs)}</b><br><small style="color:var(--mut)">${full(c.subs)}</small></td>
+<td class="num" title="${full(c.views)}"><b>${fmt(c.views)}</b><br><small style="color:var(--mut)">${full(c.views)}</small></td>
+<td class="num">${full(c.videos)}</td>${extra?`<td class="num">${metric(c)}</td>`:""}
+<td>${c.handle?`<a class="ytlink" href="https://www.youtube.com/@${esc(c.handle)}" target="_blank" rel="noopener" aria-label="قناة ${esc(c.name)} على يوتيوب">▶ يوتيوب</a>`:"غير متوفر"}</td></tr>`}).join("")||`<tr><td colspan="${extra?8:7}" style="text-align:center;color:var(--mut)">لا نتائج مطابقة للبحث والفلاتر</td></tr>`}</tbody></table></div>`}
 function viewRankings(){const tab=RANKTABS.find(t=>t[0]===rankTab);
-let rows=CH.filter(c=>(rankType==="all"||(rankType==="clan"?c.type==="كلان":c.type!=="كلان"))&&(!rankQ||c.name.includes(rankQ)));
-rows=rows.filter(c=>tab[2](c)!=null).sort((a,b)=>rankDir*(tab[2](b)-tab[2](a)));
+const q=normAr(rankQ.trim());
+let rows=CH.filter(c=>{
+if(rankType==="clan"&&c.type!=="كلان")return false;
+if(rankType==="creator"&&c.type==="كلان")return false;
+if(rankClan==="independent"&&(c.type==="كلان"||clanOf(c)))return false;
+if(rankClan!=="all"&&rankClan!=="independent"&&c.id!==rankClan&&!(clanOf(c)&&clanOf(c).id===rankClan))return false;
+if(rankMinSubs!==""&&!(c.subs>=+rankMinSubs))return false;
+if(rankMinViews!==""&&!(c.views>=+rankMinViews))return false;
+if(rankMinVideos!==""&&!(c.videos>=+rankMinVideos))return false;
+if(q&&!normAr(c.name).includes(q)&&!normAr(c.handle).includes(q)&&!normAr(c.type).includes(q)&&!normAr(clanNameOf(c)).includes(q))return false;
+return true});
+rows=rows.filter(c=>tab[2](c)!=null).sort((a,b)=>rankDir*(tab[2](b)-tab[2](a))||a.name.localeCompare(b.name,"ar"));
 const spanD=Math.max(0,Math.round((new Date(HIST.last)-new Date(HIST.start))/864e5));
 const periodNote=rankPeriod==="total"?"منذ "+HIST.start:"آخر "+periodDays()+" يوماً"+(spanD<periodDays()?" · المتاح "+spanD+" يوم":"");
-return `<div class="fade"><h2 class="sec">🏆 التصنيفات</h2>
-<div class="tabs">${[["total","إجمالي"],["week","أسبوعي"],["month","شهري"],["year","سنوي"]].map(p=>`<button class="${rankPeriod===p[0]?"on":""}" onclick="rankPeriod='${p[0]}';route()">${p[1]}</button>`).join("")}</div>
-<div class="chips"><span class="badge">📅 ${periodNote}</span><span class="badge">${HIST.readings} قراءة</span></div>
+const pod=rankDir>0?rows.slice(0,3):[];
+return `<div class="fade"><h2 class="sec">🏆 ترتيب القنوات</h2>
+<div class="chips"><span class="badge">${rows.length} من ${CH.length} قناة</span><span class="badge">🕐 ${upd}</span><span class="badge">📅 ${periodNote}</span><span class="badge">${HIST.readings} قراءة</span></div>
+${pod.length?`<div class="podium">${pod.map((c,i)=>`<a class="pod p${i+1}" href="#${c.type==="كلان"?"clan":"channel"}=${c.id}"><span class="medal">${medal(i)}</span>${av(c)?`<img src="${av(c)}" alt="${esc(c.name)}">`:""}<b>${esc(c.name)}</b><small>${esc(clanNameOf(c))}</small><span class="pv">${rankTab==="gainpct"?pctFmt(tab[2](c)):fmt(tab[2](c))}</span><small>${tab[1]}</small></a>`).join("")}</div>`:""}
 <div class="tabs">${RANKTABS.map(t=>`<button class="${rankTab===t[0]?"on":""}" onclick="rankTab='${t[0]}';route()">${t[1]}</button>`).join("")}</div>
-<div class="controls"><input placeholder="ابحث في التصنيف…" value="${esc(rankQ)}" oninput="rankQ=this.value;route(true)">
-<select onchange="rankType=this.value;route()"><option value="all" ${rankType==="all"?"selected":""}>الكل</option><option value="clan" ${rankType==="clan"?"selected":""}>كلانات</option><option value="creator" ${rankType==="creator"?"selected":""}>صناع محتوى</option></select>
-<button class="chipbtn" onclick="rankDir*=-1;route()">${rankDir<0?"تنازلي ↓":"تصاعدي ↑"}</button></div>
-${tableMore(rows,[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["نمو فعلي",c=>{const g=gainSubs(c,periodDays());return g==null?"غير متوفر":`<span class="${g>=0?"pos":"neg"}">${sgn(g)}</span>`}],["القيمة المصنفة",c=>rankTab==="gainpct"?pctFmt(tab[2](c)):fmt(tab[2](c))]],15)}
-<p class="shortnote">التقديري موسوم · مصدره بصفحة القناة.</p></div>`}
+<div class="tabs">${[["total","إجمالي"],["week","أسبوعي"],["month","شهري"],["year","سنوي"]].map(p=>`<button class="${rankPeriod===p[0]?"on":""}" onclick="rankPeriod='${p[0]}';route()">${p[1]}</button>`).join("")}</div>
+<div class="controls"><input placeholder="ابحث باسم القناة أو @المعرف أو الكلان…" value="${esc(rankQ)}" oninput="rankQ=this.value;route(true)" aria-label="بحث في الترتيب">
+<select onchange="rankClan=this.value;route()" aria-label="فلترة حسب الكلان"><option value="all" ${rankClan==="all"?"selected":""}>كل الكلانات</option><option value="independent" ${rankClan==="independent"?"selected":""}>مستقلون (${independents.length})</option>${sorted(clans,k=>k.subs).map(k=>`<option value="${k.id}" ${rankClan===k.id?"selected":""}>${esc(k.name)} (${members(k).length})</option>`).join("")}</select>
+<select onchange="rankType=this.value;route()" aria-label="نوع القناة"><option value="all" ${rankType==="all"?"selected":""}>الكل</option><option value="clan" ${rankType==="clan"?"selected":""}>كلانات</option><option value="creator" ${rankType==="creator"?"selected":""}>صناع محتوى</option></select>
+<select onchange="rankTab=this.value;route()" aria-label="الفرز حسب">${[["subs","فرز: المشتركون"],["views","فرز: المشاهدات"],["videos","فرز: الفيديوهات"],["avg","فرز: المتوسط"]].map(o=>`<option value="${o[0]}" ${rankTab===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
+<button class="chipbtn" onclick="rankDir*=-1;route()">${rankDir>0?"تنازلي ↓":"تصاعدي ↑"}</button>
+<button class="chipbtn" onclick="rankQ='';rankClan='all';rankType='all';rankMinSubs='';rankMinViews='';rankMinVideos='';rankDir=1;route()">تصفير الفلاتر</button></div>
+<div class="controls"><input class="minf" type="number" min="0" placeholder="مشتركون ≥" value="${esc(rankMinSubs)}" oninput="rankMinSubs=this.value;route(true)" aria-label="الحد الأدنى للمشتركين">
+<input class="minf" type="number" min="0" placeholder="مشاهدات ≥" value="${esc(rankMinViews)}" oninput="rankMinViews=this.value;route(true)" aria-label="الحد الأدنى للمشاهدات">
+<input class="minf" type="number" min="0" placeholder="فيديوهات ≥" value="${esc(rankMinVideos)}" oninput="rankMinVideos=this.value;route(true)" aria-label="الحد الأدنى للفيديوهات"></div>
+${sbTable(rows,tab)}
+<p class="shortnote">رسمي من يوتيوب · المشتركون مقربون من يوتيوب · التقديري موسوم ومصدره بصفحة القناة.</p></div>`}
 function clanCard(k){const m=members(k);return `<div class="card"><div class="hd">${av(k)?`<img src="${av(k)}" alt="" loading="lazy">`:""}<div><b><a href="#clan=${k.id}" style="color:var(--txt)">${esc(k.name)}</a></b><small>#${rankOf(k,clans,c=>c.subs)||"—"} · ${m.length} صانعاً</small></div>${favBtn(k)}</div>
 <div class="stats"><div><b>${fmt(k.subs)}</b><span>مشترك</span></div><div><b>${fmt(k.views)}</b><span>مشاهدة</span></div><div><b>${fmt(k.videos)}</b><span>فيديو</span></div></div></div>`}
 function viewClans(){return `<div class="fade"><h2 class="sec">🛡️ الكلانات السعودية</h2>
