@@ -239,7 +239,7 @@ details.morebox .note{margin:0}
 </div>
 </div></section>
 <footer>
-<div class="footgrid"><a href="#clans">الكلانات</a><a href="#creators">صناع المحتوى</a><a href="#rankings">التصنيفات</a><a href="#compare">المقارنة</a><a href="#status">حالة البيانات</a></div>
+<div class="footgrid"><a href="#clans">الكلانات</a><a href="#creators">صناع المحتوى</a><a href="#rankings">التصنيفات</a><a href="#compare">المقارنة</a><a href="#status">حالة البيانات</a><a href="#privacy">سياسة الخصوصية</a><a href="#terms">شروط الاستخدام</a></div>
 <div class="footgrid"><a href="https://www.tiktok.com/@ao5vp" target="_blank" rel="noopener">تيك توك @ao5vp</a><a href="https://x.com/ao5vp" target="_blank" rel="noopener">إكس @ao5vp</a><a href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">يوتيوب @Match29</a></div>
 <p>أرقام رسمية من يوتيوب · التقديري موسوم بمصدره</p>
 <p>Arab YouTube Stats © 2026 — إحصائيات الكلانات السعودية وصناعها</p>
@@ -637,6 +637,27 @@ return `<div class="fade"><h2 class="sec">🩺 حالة البيانات</h2>
 </div>
 ${moreBox(`<div class="note">المصدر: YouTube Data API v3. عند فشل الجمع تبقى الأرقام السابقة. الإعلانات: واحد لكل شركة.</div>`)}
 </div>`}
+function legalCard(title,body){return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px">${title}</h3><p style="margin:0;color:var(--mut);line-height:1.9">${body}</p></div>`}
+function viewPrivacy(){return `<div class="fade"><h2 class="sec">🔒 سياسة الخصوصية</h2>
+<div class="chips"><span class="badge">آخر تحديث: 28 ديسمبر 2026</span><span class="badge">لا حسابات</span><span class="badge">لا بيع للبيانات</span></div>
+${legalCard("وش نجمع؟","الموقع ثابت ولا يطلب تسجيلاً أو حساباً، ولا يجمع منك اسماً أو بريداً أو كلمة مرور. الإحصائيات المعروضة بيانات قنوات عامة من YouTube Data API الرسمي.")}
+${legalCard("التخزين المحلي","المفضلة والوضع الليلي/النهاري تُحفظ في متصفحك فقط (localStorage) ولا تُرسل لنا. حذف بيانات المتصفح يمسحها.")}
+${legalCard("الإعلانات وملفات تعريف الارتباط","نعرض إعلانات من شركات خارجية (Adsterra وGoogle AdSense وInfolinks). قد تستخدم هذه الشركات ملفات تعريف ارتباط وتقنيات مشابهة لقياس الإعلانات وتخصيصها وفق سياساتها، ويمكنك التحكم بها من إعدادات متصفحك.")}
+${legalCard("المشاركة والبيع","لا نبيع بياناتك الشخصية. لا نشارك بيانات عنك لأننا لا نجمعها أصلاً؛ ما يصل لشركات الإعلانات يخضع لسياساتها هي.")}
+${legalCard("روابط خارجية","روابط يوتيوب وتيك توك وإكس وغيرها تخضع لسياسات تلك المواقع.")}
+${legalCard("تواصل","للاستفسار عن الخصوصية تواصل عبر حساباتنا في التذييل. قد نحدّث هذه السياسة ونغيّر تاريخها أعلاه.")}
+<div class="quicklinks"><a href="#terms">📄 شروط الاستخدام</a><a href="#home">🏠 الرئيسية</a></div>
+</div>`}
+function viewTerms(){return `<div class="fade"><h2 class="sec">📄 شروط الاستخدام</h2>
+<div class="chips"><span class="badge">آخر تحديث: 28 ديسمبر 2026</span><span class="badge">استخدامك يعني موافقتك</span></div>
+${legalCard("طبيعة الموقع","منصة إحصائيات مستقلة لعرض أرقام قنوات الكلانات والصناع على يوتيوب. ليست تابعة ليوتيوب أو Google أو أي كلان أو صانع، والأسماء والشعارات ملك لأصحابها.")}
+${legalCard("الدقة والتقريب","الأرقام من YouTube Data API الرسمي وتُحدّث دورياً، وقد تتأخر أو تختلف لحظياً عن يوتيوب. عدد المشتركين مقرب من يوتيوب لثلاثة أرقام معنوية، فقفزات النمو قد تعكس التقريب لا مشتركين جدداً بالضرورة. التقديري موسوم بمصدره. لا نضمن الدقة الكاملة ولا نتحمل مسؤولية قرارات تُبنى على الأرقام.")}
+${legalCard("الاستخدام المقبول","استخدم الموقع للاطلاع الشخصي. ممنوع إساءة الاستخدام أو محاولة تعطيله أو اختراقه أو نسخ محتواه آلياً بشكل يضر بالخدمة، وممنوع تقديم أرقامه على أنها رسمية من يوتيوب أو من القنوات.")}
+${legalCard("الملكية","تصميم الموقع ونصوصه ملك لصاحبه. بيانات القنوات وصورها ملك لأصحابها وتُعرض للإحصاء والتعريف.")}
+${legalCard("الإعلانات والروابط","الإعلانات والروابط الخارجية مسؤولية مقدميها، ولا نضمن منتجاتهم أو خدماتهم.")}
+${legalCard("التعديل والإيقاف","قد نعدّل المحتوى أو هذه الشروط أو نوقف أجزاء من الموقع في أي وقت، ويُعد استمرار الاستخدام قبولاً بالتعديل.")}
+<div class="quicklinks"><a href="#privacy">🔒 سياسة الخصوصية</a><a href="#home">🏠 الرئيسية</a></div>
+</div>`}
 function shareCompare(){const ids=cmpIds.filter(Boolean).join(",");const url=location.origin+location.pathname+"#compare="+ids;
 if(navigator.share)navigator.share({title:"مقارنة | Arab YouTube Stats",url});else navigator.clipboard?.writeText(url).then(()=>alert("نُسخ رابط المقارنة"))}
 function shareChannel(id){const url=location.origin+location.pathname+"#channel="+id;
@@ -654,7 +675,7 @@ x.fillText("Arab YouTube Stats · إحصائيات الكلانات · أرقا�
 const done=()=>{const a=document.createElement("a");a.download="ays-"+id+".png";a.href=cv.toDataURL("image/png");a.click()};
 if(av(c)){const im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(600,70,0,0,7);x.clip();x.restore();done()};im.onerror=done;im.src=av(c)}else done()}
 function route(keepFocus){const h=(location.hash||"#home").slice(1);const[page,arg]=h.split("=");
-const views={home:viewHome,rankings:viewRankings,clans:viewClans,creators:viewCreators,independent:viewIndependent,compare:viewCompare,history:viewHistory,records:viewRecords,news:viewNews,favorites:viewFavorites,services:viewServices,status:viewStatus};
+const views={home:viewHome,rankings:viewRankings,clans:viewClans,creators:viewCreators,independent:viewIndependent,compare:viewCompare,history:viewHistory,records:viewRecords,news:viewNews,favorites:viewFavorites,services:viewServices,status:viewStatus,privacy:viewPrivacy,terms:viewTerms};
 let cur=page,html;
 if(page==="channel"){html=viewChannel(arg);cur=byId(arg)?.type==="كلان"?"clans":"creators"}
 else if(page==="clan"){html=viewClan(arg);cur="clans"}
@@ -664,7 +685,7 @@ renderNav(cur);$("app").innerHTML=html;bindSearch();
 if(page==="channel"||page==="clan")drawSeries(byId(arg));
 if(!keepFocus)window.scrollTo({top:0});
 const named=(page==="channel"||page==="clan")?byId(arg):null;
-document.title=(named?named.name:(NAV.find(n=>n[0]===cur)?.[1]||"الرئيسية"))+" | Arab YouTube Stats — إحصائيات الكلانات";
+document.title=(named?named.name:({privacy:"سياسة الخصوصية",terms:"شروط الاستخدام"}[page]||NAV.find(n=>n[0]===cur)?.[1]||"الرئيسية"))+" | Arab YouTube Stats — إحصائيات الكلانات";
 const md=document.querySelector('meta[name="description"]');
 if(md)md.content=named?("إحصائيات "+named.name+" الرسمية على يوتيوب: "+fmt(named.subs)+" مشترك و"+fmt(named.views)+" مشاهدة، مع النمو الفعلي والمقارنات في Arab YouTube Stats.")
 :"Arab YouTube Stats — منصة إحصائيات الكلانات السعودية وصناعها على يوتيوب: تصنيفات، مقارنات، أرقام قياسية، بأرقام رسمية من YouTube Data API."}
