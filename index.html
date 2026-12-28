@@ -199,6 +199,21 @@ nav.main::-webkit-scrollbar{display:none}
 .hero{padding-top:18px}
 .quicklinks a{min-width:0;font-size:13.5px;padding:9px 8px}
 }
+/* واجهة مختصرة 2026-12-28: أرقام أولاً، نص أقل */
+.hero{padding:20px 0 2px}.hero h1{font-size:clamp(24px,5vw,36px)}
+.kpi b{font-size:26px}.kpi span{font-size:12.5px}
+.block{margin-top:30px}.sechead{margin-bottom:12px}
+details.morebox{margin-top:10px}
+details.morebox>summary{list-style:none;cursor:pointer;text-align:center;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px;color:var(--txt)}
+details.morebox>summary::-webkit-details-marker{display:none}
+details.morebox>summary:hover{border-color:var(--acc)}
+details.morebox[open]>summary{margin-bottom:10px}
+details.morebox .note{margin:0}
+.shortnote{color:var(--mut);font-size:13px;margin:10px 2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips .badge{font-size:13px;padding:5px 12px}
+.seccard{padding:15px 14px}.seccard .ic{width:46px;height:46px;font-size:23px}
+@media(max-width:640px){.kpi b{font-size:21px}.block{margin-top:24px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
 </head>
@@ -226,7 +241,7 @@ nav.main::-webkit-scrollbar{display:none}
 <footer>
 <div class="footgrid"><a href="#clans">الكلانات</a><a href="#creators">صناع المحتوى</a><a href="#rankings">التصنيفات</a><a href="#compare">المقارنة</a><a href="#status">حالة البيانات</a></div>
 <div class="footgrid"><a href="https://www.tiktok.com/@ao5vp" target="_blank" rel="noopener">تيك توك @ao5vp</a><a href="https://x.com/ao5vp" target="_blank" rel="noopener">إكس @ao5vp</a><a href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">يوتيوب @Match29</a></div>
-<p>الأرقام الأساسية رسمية من YouTube Data API v3 · البيانات التقديرية موسومة بمصدرها · أرقام المشتركين العامة مقربة رسمياً من يوتيوب</p>
+<p>أرقام رسمية من يوتيوب · التقديري موسوم بمصدره</p>
 <p>Arab YouTube Stats © 2026 — إحصائيات الكلانات السعودية وصناعها</p>
 </footer>
 <script>
@@ -380,31 +395,33 @@ function toggleFav(id){favs=isFav(id)?favs.filter(x=>x!==id):[...favs,id];localS
 const favBtn=c=>`<button class="favbtn ${isFav(c.id)?"on":""}" title="المفضلة" onclick="toggleFav('${c.id}')">${isFav(c.id)?"★":"☆"}</button>`;
 const chanCell=c=>`<a class="chan" href="#${c.type==="كلان"?"clan":"channel"}=${c.id}">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<span>${esc(c.name)}<small>${esc(c.type)}</small></span></a>`;
 const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
-function table(rows,cols){return `<div class="tblwrap"><table><thead><tr><th>#</th><th>القناة</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map((c,i)=>`<tr><td class="rank"><span class="medal">${medal(i)}</span></td><td>${chanCell(c)}</td>${cols.map(col=>`<td class="num">${col[1](c)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--mut)">لا توجد بيانات متوفرة لهذا التصنيف بعد</td></tr>`}</tbody></table></div>`}
+function table(rows,cols,off=0){return `<div class="tblwrap"><table><thead><tr><th>#</th><th>القناة</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map((c,i)=>`<tr><td class="rank"><span class="medal">${medal(i+off)}</span></td><td>${chanCell(c)}</td>${cols.map(col=>`<td class="num">${col[1](c)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--mut)">لا توجد بيانات متوفرة لهذا التصنيف بعد</td></tr>`}</tbody></table></div>`}
+const moreBox=inner=>`<details class="morebox"><summary>عرض المزيد ▾</summary>${inner}</details>`;
+function tableMore(rows,cols,show=5){return table(rows.slice(0,show),cols)+(rows.length>show?moreBox(table(rows.slice(show),cols,show)):"")}
 function badges(c){const b=[];const m=[[1e7,"10 ملايين مشترك"],[5e6,"5 ملايين مشترك"],[1e6,"مليون مشترك"],[1e5,"100 ألف مشترك"]];
 for(const[t,l]of m)if(c.subs>=t){b.push("🏆 "+l);break}
 if(c.views>=1e9)b.push("👀 مليار مشاهدة");else if(c.views>=5e8)b.push("👀 500 مليون مشاهدة");
 if(rankOf(c,CH,x=>x.subs)===1)b.push("👑 الأكثر مشتركين");if(rankOf(c,CH,x=>x.views)===1)b.push("🔥 الأكثر مشاهدة");
 return b}
-function estBox(c){const e=EST[c.id];if(!e)return `<div class="empty">غير متوفر من المواقع الإحصائية لهذه القناة بعد.</div>`;
+function estBox(c){const e=EST[c.id];if(!e)return `<div class="empty">غير متوفر بعد.</div>`;
 const rows=[];if(e.grade)rows.push(["الدرجة",e.grade]);if(e.views30d!=null)rows.push(["مشاهدات آخر 30 يوماً",fmt(e.views30d)]);
 if(e.subs30d!=null)rows.push(["نمو المشتركين آخر 30 يوماً","+"+fmt(e.subs30d)]);if(e.earningsMonthly)rows.push(["الأرباح الشهرية","$"+e.earningsMonthly]);
-if(!rows.length)return `<div class="empty">غير متوفر من المواقع الإحصائية لهذه القناة بعد.</div>`;
+if(!rows.length)return `<div class="empty">غير متوفر بعد.</div>`;
 return `<div class="kpis">${rows.map(r=>`<div class="kpi"><b>${r[1]}</b><span>${r[0]} <span class="badge est">تقديري</span></span></div>`).join("")}</div>
-<p style="color:var(--mut);font-size:13px">المصدر التقديري: ${esc(e.source)} · تاريخه: ${esc(e.sourceDate)} — تقديرات من موقع إحصائي، ليست أرقاماً رسمية من يوتيوب ولا تستبدلها.</p>`}
+<p class="shortnote">تقديري · ${esc(e.source)} · ${esc(e.sourceDate)}</p>`}
 function growthBox(c){const s=seriesOf(c);
-if(s.length<2)return `<div class="empty">📈 بانتظار قراءات تاريخية — بدأ الرصد ${HIST.start} وحفظنا ${HIST.readings} قراءة حتى الآن. يظهر النمو الفعلي والرسم بعد ثاني قراءة، دون اختراع ماضٍ.</div>`;
+if(s.length<2)return `<div class="empty">📈 بانتظار قراءات جديدة.</div>`;
 const all=growthIn(c,null,"subs"),allV=growthIn(c,null,"views"),w7=growthIn(c,7,"subs"),w30=growthIn(c,30,"subs");
 const win=(g,label)=>g&&g.spanDays>=1?`<div class="kpi"><b class="${g.abs>=0?"pos":"neg"}">${sgn(g.abs)}</b><span>${label} (${pctFmt(g.pct)})</span></div>`
-:`<div class="kpi"><b>بانتظار قراءات</b><span>${label} — لا قراءات كافية بعد</span></div>`;
+:`<div class="kpi"><b>—</b><span>${label}</span></div>`;
 return `<canvas class="chart" id="ch1" role="img" aria-label="رسم نمو مشتركي ${esc(c.name)}"></canvas>
 <div class="kpis">
-<div class="kpi"><b class="${all.abs>=0?"pos":"neg"}">${sgnFull(all.abs)}</b><span>نمو المشتركين منذ بدء الرصد (${pctFmt(all.pct)})</span></div>
-<div class="kpi"><b class="${allV.abs>=0?"pos":"neg"}">${sgn(allV.abs)}</b><span>مشاهدات مكتسبة منذ بدء الرصد</span></div>
-${all.spanDays>=7?win(w7,"نمو آخر 7 أيام"):`<div class="kpi"><b>بانتظار قراءات</b><span>نمو آخر 7 أيام — الرصد منذ ${all.spanDays} يوم</span></div>`}
-${all.spanDays>=30?win(w30,"نمو آخر 30 يوماً"):`<div class="kpi"><b>بانتظار قراءات</b><span>نمو آخر 30 يوماً — الرصد منذ ${all.spanDays} يوم</span></div>`}
+<div class="kpi"><b class="${all.abs>=0?"pos":"neg"}">${sgnFull(all.abs)}</b><span>مشتركون منذ الرصد (${pctFmt(all.pct)})</span></div>
+<div class="kpi"><b class="${allV.abs>=0?"pos":"neg"}">${sgn(allV.abs)}</b><span>مشاهدات منذ الرصد</span></div>
+${all.spanDays>=7?win(w7,"نمو آخر 7 أيام"):`<div class="kpi"><b>—</b><span>آخر 7 أيام</span></div>`}
+${all.spanDays>=30?win(w30,"نمو آخر 30 يوماً"):`<div class="kpi"><b>—</b><span>آخر 30 يوماً</span></div>`}
 </div>
-<p style="color:var(--mut);font-size:13.5px">من ${s.length} قراءة رسمية محفوظة بين ${esc(all.from.slice(0,10))} و${esc(all.to.slice(0,10))} · المصدر: قراءاتنا من YouTube Data API v3، دون أي تقدير أو اختراع ماضٍ. نوافذ 7/30/90 يوماً تُحسب تلقائياً متى اكتملت قراءاتها.</p>`}
+${moreBox(`<div class="note">${s.length} قراءة رسمية · ${esc(all.from.slice(0,10))} ← ${esc(all.to.slice(0,10))} · YouTube Data API v3. فترات 7/30/90 يوماً تظهر متى اكتملت قراءاتها.</div>`)}`}
 function drawSeries(c){const cv=$("ch1");if(!cv||!c)return;const s=seriesOf(c);if(s.length<2)return;
 const x=cv.getContext("2d"),W=cv.width=cv.offsetWidth*2,H=cv.height=380,vals=s.map(r=>r.subs);
 const mn=Math.min(...vals),mx=Math.max(...vals),pad=(mx-mn)*.15||Math.max(1,mx*.01);
@@ -417,9 +434,9 @@ x.textAlign="center";x.fillText(s[0].t.slice(0,10),px(0)+30,H-24);x.fillText(s[s
 x.strokeStyle="#22c55e";x.lineWidth=4;x.beginPath();
 vals.forEach((v,i)=>{i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v))});x.stroke();
 x.fillStyle="#38bdf8";vals.forEach((v,i)=>{x.beginPath();x.arc(px(i),py(v),6,0,7);x.fill()})}
-const NAV=[["home","الرئيسية"],["creators","صناع المحتوى"],["clans","الكلانات"],["independent","المستقلون"],["rankings","الترتيب"],["compare","المقارنات"],["history","الإحصائيات التاريخية"],["records","الأرقام القياسية"],["news","الأخبار"],["favorites","المفضلة"],["services","خدماتي"]];
+const NAV=[["home","الرئيسية"],["creators","الصناع"],["clans","الكلانات"],["independent","المستقلون"],["rankings","الترتيب"],["compare","المقارنات"],["history","التاريخية"],["records","القياسية"],["news","الأخبار"],["favorites","المفضلة"],["services","خدماتي"]];
 function renderNav(cur){$("mainNav").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${cur===n[0]?"on":""}">${n[1]}</a>`).join("")}
-function searchHTML(){return `<div class="searchbox"><input id="q" placeholder="ابحث عن كلان أو صانع محتوى أو الصق رابط قناة…" autocomplete="off"><div class="suggest" id="suggest" hidden></div></div>`}
+function searchHTML(){return `<div class="searchbox"><input id="q" placeholder="ابحث عن كلان أو صانع…" autocomplete="off"><div class="suggest" id="suggest" hidden></div></div>`}
 function bindSearch(){const q=$("q");if(!q)return;const box=$("suggest");
 q.addEventListener("input",()=>{const v=q.value.trim();if(!v){box.hidden=true;return}
 const nv=normAr(v);const res=CH.filter(c=>normAr(c.name).includes(nv)||(c.handle&&normAr(c.handle).includes(nv))||normAr(c.type).includes(nv)).slice(0,7);
@@ -444,81 +461,72 @@ const risers=withDaily.filter(c=>dSubs(c)>0).length;
 const newVideos=sumD(withDaily,c=>Math.max(0,dVideos(c)||0));
 const head=(t,sub,more)=>`<div class="sechead"><div><h2>${t}</h2>${sub?`<p class="secsub">${sub}</p>`:""}</div>${more||""}</div>`;
 const pos=n=>`<span class="${n>0?"pos":n<0?"neg":""}">${sgn(n)}</span>`;
-const secs=[["creators","🎬","صناع المحتوى","كل الصناع وترتيبهم وإحصائياتهم"],["clans","🛡️","الكلانات","كل الكلانات وإحصائياتها وترتيبها"],["independent","🧭","المستقلون","صناع بدون كلان في قائمة خاصة"],["rankings","🏆","الترتيب","الترتيب العام بالمشتركين والمشاهدات والنمو"],["compare","⚔️","المقارنات","قارن صناعاً وكلانات وجهاً لوجه"],["history","📈","الإحصائيات التاريخية","نمو المشتركين والمشاهدات بالفترات السابقة"]];
+const secs=[["creators","🎬","الصناع"],["clans","🛡️","الكلانات"],["independent","🧭","المستقلون"],["rankings","🏆","الترتيب"],["compare","⚔️","المقارنات"],["history","📈","التاريخية"]];
 return `<div class="fade"><section class="hero"><h1>إحصائيات <span class="g">آخر تحديث</span></h1>
-<p>هنا تجد أبرز تغيرات ${periodText} لصناع المحتوى والكلانات، بأرقام رسمية من يوتيوب.</p>${searchHTML()}
-<div class="updline">🕐 آخر تحديث <b>${upd}</b>${rangeText?` · فترة المقارنة <b>${rangeText}</b>`:""}</div></section>
-${withDaily.length?`<section class="block">${head("📊 ملخص تغيرات الفترة","مقارنة آخر قراءة رسمية بقراءة قبلها بنحو يوم ("+rangeText+") · "+withDaily.length+" من "+CH.length+" قناة لديها قراءتان")}
+${searchHTML()}
+<div class="updline">🕐 <b>${upd}</b> · تغيرات <b>${periodText}</b></div></section>
+${withDaily.length?`<section class="block">${head("📊 ملخص الفترة","")}
 <div class="kpis">
-<div class="kpi"><span class="ic">👥</span><b>${pos(sumD(withDaily,dSubs))}</b><span>زيادة الرقم المعلن لمشتركي كل القنوات المرصودة في الفترة</span></div>
-<div class="kpi"><span class="ic">👀</span><b>${pos(sumD(withDaily,dViews))}</b><span>مشاهدات مكتسبة في الفترة</span></div>
-<div class="kpi"><span class="ic">🚀</span><b>${risers}</b><span>قناة ارتفع رقم مشتركيها المعلن في الفترة</span></div>
-<div class="kpi"><span class="ic">🎞️</span><b>+${fmt(newVideos)}</b><span>فيديو جديد في الفترة</span></div>
+<div class="kpi"><span class="ic">👥</span><b>${pos(sumD(withDaily,dSubs))}</b><span>مشتركون (الرقم المعلن)</span></div>
+<div class="kpi"><span class="ic">👀</span><b>${pos(sumD(withDaily,dViews))}</b><span>مشاهدات</span></div>
+<div class="kpi"><span class="ic">🚀</span><b>${risers}</b><span>قناة صاعدة</span></div>
+<div class="kpi"><span class="ic">🎞️</span><b>+${fmt(newVideos)}</b><span>فيديو جديد</span></div>
 </div>
-${biggest?`<div class="note">🔥 أكبر زيادة بالمشاهدات في الفترة: <a href="#${biggest.type==="كلان"?"clan":"channel"}=${biggest.id}"><b>${esc(biggest.name)}</b></a> كسب <b>${sgnFull(dViews(biggest))}</b> مشاهدة خلال الفترة.</div>`:""}
-<div class="note">⚠️ ليش القفزات 10 آلاف؟ يوتيوب ينشر عدد المشتركين مقرباً لثلاثة أرقام فقط: القناة بين مليون و10 ملايين يتحرك رقمها المعلن بخطوات 10,000، فقفزة ‎+10,000‎ تعني أن الرقم تجاوز حد التقريب التالي، وليست بالضرورة 10 آلاف مشترك جديد فعلياً في الفترة؛ الزيادة الحقيقية قد تكون أقل بكثير ولا يعرفها إلا صاحب القناة. أما المشاهدات فأرقامها دقيقة غير مقربة، لذلك ترتيب جداول الفترة أساسه زيادة المشاهدات فقط، ولا نرتّب برقم المشتركين المقرب.</div>
+${biggest?`<div class="note">🔥 الأعلى مشاهدات: <a href="#${biggest.type==="كلان"?"clan":"channel"}=${biggest.id}"><b>${esc(biggest.name)}</b></a> <b>${sgnFull(dViews(biggest))}</b></div>`:""}
+${moreBox(`<div class="note">الفترة: ${rangeText} · ${withDaily.length}/${CH.length} قناة.</div>`)}
+<p class="shortnote">⚠️ المشتركون مقربون من يوتيوب، والترتيب بالمشاهدات الدقيقة.</p>${moreBox(`<div class="note">يوتيوب ينشر المشتركين مقربين لثلاثة أرقام: القناة بين مليون و10 ملايين يتحرك رقمها بخطوات 10,000، فقفزة +10,000 تعني تجاوز حد التقريب التالي، لا 10 آلاف مشترك فعلي بالضرورة. المشاهدات دقيقة غير مقربة.</div>`)}
 </section>
-<section class="block">${head("🚀 الأكثر زيادة بالمشاهدات في الفترة","مرتبة تنازلياً بزيادة المشاهدات الدقيقة من قراءاتنا الرسمية الفعلية ("+periodText+")، لا تقديرات ولا ترتيب بالمشتركين المقربين")}
+<section class="block">${head("🚀 الأكثر مشاهدات بالفترة","",`<a class="more" href="#rankings">الترتيب العام ←</a>`)}
 <div class="trendgrid">
-<div><h3>👀 أكثر الصناع زيادة بالمشاهدات في الفترة</h3>
-${topCreatorViews.length?table(topCreatorViews,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا مشاهدات مكتسبة مسجلة في الفترة بعد.</div>`}</div>
-<div><h3>🛡️ أكثر الكلانات زيادة بالمشاهدات في الفترة</h3>
-${topClanViews.length?table(topClanViews,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا مشاهدات مكتسبة لقنوات الكلانات مسجلة في الفترة بعد.</div>`}</div>
+<div><h3>🎬 الصناع</h3>
+${creatorRankToday.length?tableMore(creatorRankToday,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا بيانات بعد.</div>`}</div>
+<div><h3>🛡️ الكلانات</h3>
+${clanDaily.length?tableMore(clanDaily,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا بيانات بعد.</div>`}</div>
 </div>
 </section>
-<section class="block">${head("🏆 ترتيب نمو الفترة حسب المشاهدات","الصناع والكلانات مرتبون تنازلياً بزيادة المشاهدات الدقيقة في الفترة فقط",`<a class="more" href="#rankings">الترتيب العام ←</a>`)}
-<div class="trendgrid">
-<div><h3>🎬 ترتيب الصناع حسب مشاهدات الفترة</h3>
-${table(creatorRankToday,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]])}</div>
-<div><h3>🛡️ ترتيب الكلانات حسب مشاهدات الفترة</h3>
-${table(clanDaily,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]])}</div>
-</div>
-<p style="color:var(--mut);font-size:12.5px;margin:10px 0 0">أرقام الكلان هي أرقام قناته الرسمية وحدها، وكل صانع برقمه منفصلاً. القنوات بلا قراءة مقارنة قبل نحو يوم لا تظهر في نمو الفترة حتى تكتمل قراءاتها.</p>
-</section>`:`<section class="block"><div class="empty">بانتظار قراءتين بفارق نحو يوم لإظهار نمو الفترة الفعلي.</div></section>`}
-<section class="block">${head("🧭 تبحث عن المزيد من الإحصائيات؟","استكشف الأقسام من القائمة العلوية للوصول إلى صفحات صناع المحتوى والكلانات والترتيب والمقارنات والإحصائيات التاريخية")}
-<div class="sections">${secs.map(x=>`<a class="seccard" href="#${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="arr">←</span></a>`).join("")}</div>
-<div class="quicklinks"><a href="#records">🥇 الأرقام القياسية</a><a href="#news">📰 الأخبار والتحديثات</a><a href="#favorites">⭐ المفضلة</a><a href="#services">✂️ خدماتي</a></div>
-<p style="color:var(--mut);font-size:12.5px;text-align:center;margin-top:18px">الأرقام الأساسية رسمية من YouTube Data API v3، وأرقام المشتركين مقربة رسمياً من يوتيوب. نمو الفترة محسوب من قراءاتنا المحفوظة فقط، وفترته معروضة بأوقاتها الفعلية أعلاه.</p>
+`:`<section class="block"><div class="empty">بانتظار قراءات جديدة.</div></section>`}
+<section class="block">${head("🧭 الأقسام","")}
+<div class="sections">${secs.map(x=>`<a class="seccard" href="#${x[0]}"><span class="ic">${x[1]}</span><span><b>${x[2]}</b></span><span class="arr">←</span></a>`).join("")}</div>
+<div class="quicklinks"><a href="#records">🥇 القياسية</a><a href="#news">📰 الأخبار</a><a href="#favorites">⭐ المفضلة</a><a href="#services">✂️ خدماتي</a></div>
+
 </section></div>`}
-const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)} · المصدر: ${esc(n.src)}</div><h3>${esc(n.title)}</h3><p>${esc(n.desc)}</p></article>`;
+const newsCard=n=>`<article class="news"><div class="meta"><span class="badge">${esc(n.cat)}</span> ${esc(n.date)}</div><h3>${esc(n.title)}</h3>${moreBox(`<p>${esc(n.desc)}</p><p class="shortnote">المصدر: ${esc(n.src)}</p>`)}</article>`;
 let rankTab="subs",rankPeriod="total",rankType="all",rankDir=-1,rankQ="";
 const RANKTABS=[["subs","الأعلى مشتركين",c=>c.subs],["views","الأعلى مشاهدات",c=>c.views],["gain","نمو المشتركين (فعلي)",c=>gainSubs(c,periodDays())],["gainpct","نسبة النمو (فعلي)",c=>gainPct(c,periodDays())],["vgain","مشاهدات مكتسبة (فعلي)",c=>gainViews(c,periodDays())],["avg","أعلى متوسط مشاهدات",avg],["videos","الأكثر إنتاجاً",c=>c.videos],["views30","مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["gain30","نمو مشتركين 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
 function viewRankings(){const tab=RANKTABS.find(t=>t[0]===rankTab);
 let rows=CH.filter(c=>(rankType==="all"||(rankType==="clan"?c.type==="كلان":c.type!=="كلان"))&&(!rankQ||c.name.includes(rankQ)));
 rows=rows.filter(c=>tab[2](c)!=null).sort((a,b)=>rankDir*(tab[2](b)-tab[2](a)));
 const spanD=Math.max(0,Math.round((new Date(HIST.last)-new Date(HIST.start))/864e5));
-const periodNote=rankPeriod==="total"?"إجمالي / نمو فعلي منذ بداية الرصد "+HIST.start
-:"نمو فعلي خلال آخر "+periodDays()+" يوماً من قراءاتنا المحفوظة"+(spanD<periodDays()?" — المتاح فعلياً حتى الآن "+spanD+" يوم منذ بدء الرصد، ويكتمل تلقائياً مع القراءات اليومية":"");
+const periodNote=rankPeriod==="total"?"منذ "+HIST.start:"آخر "+periodDays()+" يوماً"+(spanD<periodDays()?" · المتاح "+spanD+" يوم":"");
 return `<div class="fade"><h2 class="sec">🏆 التصنيفات</h2>
 <div class="tabs">${[["total","إجمالي"],["week","أسبوعي"],["month","شهري"],["year","سنوي"]].map(p=>`<button class="${rankPeriod===p[0]?"on":""}" onclick="rankPeriod='${p[0]}';route()">${p[1]}</button>`).join("")}</div>
-<p style="color:var(--mut);font-size:13.5px">${periodNote}. بدأ رصدنا التاريخي ${HIST.start} (${HIST.readings} قراءة محفوظة).</p>
+<div class="chips"><span class="badge">📅 ${periodNote}</span><span class="badge">${HIST.readings} قراءة</span></div>
 <div class="tabs">${RANKTABS.map(t=>`<button class="${rankTab===t[0]?"on":""}" onclick="rankTab='${t[0]}';route()">${t[1]}</button>`).join("")}</div>
 <div class="controls"><input placeholder="ابحث في التصنيف…" value="${esc(rankQ)}" oninput="rankQ=this.value;route(true)">
 <select onchange="rankType=this.value;route()"><option value="all" ${rankType==="all"?"selected":""}>الكل</option><option value="clan" ${rankType==="clan"?"selected":""}>كلانات</option><option value="creator" ${rankType==="creator"?"selected":""}>صناع محتوى</option></select>
 <button class="chipbtn" onclick="rankDir*=-1;route()">${rankDir<0?"تنازلي ↓":"تصاعدي ↑"}</button></div>
-${table(rows,[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["نمو فعلي",c=>{const g=gainSubs(c,periodDays());return g==null?"غير متوفر":`<span class="${g>=0?"pos":"neg"}">${sgn(g)}</span>`}],["القيمة المصنفة",c=>rankTab==="gainpct"?pctFmt(tab[2](c)):fmt(tab[2](c))]])}
-<p style="color:var(--mut);font-size:13px">التصنيفات التقديرية موسومة في تبويبها ومصدرها في صفحة كل قناة. تصنيفات النمو الفعلي وتحسن الترتيب تظهر بعد توفر قراءات تاريخية كافية.</p></div>`}
-function clanCard(k){const m=members(k);return `<div class="card"><div class="hd">${av(k)?`<img src="${av(k)}" alt="" loading="lazy">`:""}<div><b><a href="#clan=${k.id}" style="color:var(--txt)">${esc(k.name)}</a></b><small>ترتيب الكلان #${rankOf(k,clans,c=>c.subs)||"—"} · ${m.length} صانعاً مسجلاً</small></div>${favBtn(k)}</div>
-<div class="stats"><div><b>${fmt(k.subs)}</b><span>مشتركو قناة الكلان</span></div><div><b>${fmt(k.views)}</b><span>مشاهدات قناة الكلان</span></div><div><b>${fmt(k.videos)}</b><span>فيديوهات قناة الكلان</span></div></div></div>`}
+${tableMore(rows,[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["نمو فعلي",c=>{const g=gainSubs(c,periodDays());return g==null?"غير متوفر":`<span class="${g>=0?"pos":"neg"}">${sgn(g)}</span>`}],["القيمة المصنفة",c=>rankTab==="gainpct"?pctFmt(tab[2](c)):fmt(tab[2](c))]],15)}
+<p class="shortnote">التقديري موسوم · مصدره بصفحة القناة.</p></div>`}
+function clanCard(k){const m=members(k);return `<div class="card"><div class="hd">${av(k)?`<img src="${av(k)}" alt="" loading="lazy">`:""}<div><b><a href="#clan=${k.id}" style="color:var(--txt)">${esc(k.name)}</a></b><small>#${rankOf(k,clans,c=>c.subs)||"—"} · ${m.length} صانعاً</small></div>${favBtn(k)}</div>
+<div class="stats"><div><b>${fmt(k.subs)}</b><span>مشترك</span></div><div><b>${fmt(k.views)}</b><span>مشاهدة</span></div><div><b>${fmt(k.videos)}</b><span>فيديو</span></div></div></div>`}
 function viewClans(){return `<div class="fade"><h2 class="sec">🛡️ الكلانات السعودية</h2>
-<p style="color:var(--mut)">أرقام كل كلان هنا هي أرقام قناته الرسمية وحدها، وكل صانع يظهر برقمه منفصلاً في صفحة كلانه.</p>
 <div class="grid">${sorted(clans,c=>c.subs).map(clanCard).join("")}</div>
-<h2 class="sec">⚔️ ترتيب الكلانات بقنواتها الرسمية</h2>
-${table(sorted(clans,k=>k.subs),[["مشتركو قناة الكلان",k=>fmt(k.subs)],["مشاهدات قناة الكلان",k=>fmt(k.views)],["الصناع المسجلون",k=>members(k).length]])}
-<p style="color:var(--mut);font-size:13px">الترتيب بمشتركي قناة الكلان الرسمية وحدها، دون جمع أرقام قنوات الصناع.</p></div>`}
+<h2 class="sec">⚔️ الترتيب</h2>
+${table(sorted(clans,k=>k.subs),[["مشترك",k=>fmt(k.subs)],["مشاهدة",k=>fmt(k.views)],["الصناع",k=>members(k).length]])}
+<p class="shortnote">أرقام قناة الكلان فقط، دون جمع الأعضاء.</p></div>`}
 let creatorQ="",creatorClan="all",creatorSort="subs";
 function viewCreators(){let rows=creators.filter(c=>(!creatorQ||c.name.includes(creatorQ))&&(creatorClan==="all"||(creatorClan==="independent"?!clanOf(c):(clanOf(c)&&clanOf(c).id===creatorClan))));
 rows=sorted(rows,c=>creatorSort==="views"?c.views:creatorSort==="avg"?avg(c):c.subs);
-return `<div class="fade"><h2 class="sec">🎬 صناع المحتوى</h2>
+const card=c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div><b><a href="#channel=${c.id}" style="color:var(--txt)">${esc(c.name)}</a></b><small>${esc(c.type)}</small></div>${favBtn(c)}</div><div class="stats"><div><b>${fmt(c.subs)}</b><span>مشترك</span></div><div><b>${fmt(c.views)}</b><span>مشاهدة</span></div><div><b>${fmt(c.videos)}</b><span>فيديو</span></div></div></div>`;
+return `<div class="fade"><h2 class="sec">🎬 الصناع <span class="badge">${rows.length}</span></h2>
 <div class="controls"><input placeholder="ابحث عن صانع…" value="${esc(creatorQ)}" oninput="creatorQ=this.value;route(true)">
 <select onchange="creatorClan=this.value;route()"><option value="all">كل الكلانات</option><option value="independent" ${creatorClan==="independent"?"selected":""}>مستقلون (بدون كلان) (${independents.length})</option>${clans.map(k=>`<option value="${k.id}" ${creatorClan===k.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select>
 <select onchange="creatorSort=this.value;route()"><option value="subs" ${creatorSort==="subs"?"selected":""}>حسب المشتركين</option><option value="views" ${creatorSort==="views"?"selected":""}>حسب المشاهدات</option><option value="avg" ${creatorSort==="avg"?"selected":""}>حسب المتوسط</option></select></div>
-<div class="grid">${rows.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div><b><a href="#channel=${c.id}" style="color:var(--txt)">${esc(c.name)}</a></b><small>${esc(c.type)}</small></div>${favBtn(c)}</div>
-<div class="stats"><div><b>${fmt(c.subs)}</b><span>مشترك</span></div><div><b>${fmt(c.views)}</b><span>مشاهدة</span></div><div><b>${fmt(c.videos)}</b><span>فيديو</span></div></div></div>`).join("")||`<div class="empty">لا نتائج مطابقة</div>`}</div></div>`}
+<div class="grid">${rows.slice(0,24).map(card).join("")||`<div class="empty">لا نتائج مطابقة</div>`}</div>${rows.length>24?moreBox(`<div class="grid">${rows.slice(24).map(card).join("")}</div>`):""}</div>`}
 function viewIndependent(){const rows=sorted(independents,c=>c.subs);
 return `<div class="fade"><h2 class="sec">🧭 مستقلون (بدون كلان)</h2>
-<p style="color:var(--mut)">قائمة خاصة بالصناع المستقلين غير المنتمين لأي كلان (${rows.length}): ${rows.map(c=>esc(c.name)).join("، ")}.</p>
-<div class="grid">${rows.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div><b><a href="#channel=${c.id}" style="color:var(--txt)">${esc(c.name)}</a></b><small>${esc(c.type)} (بدون كلان)</small></div>${favBtn(c)}</div>
+<div class="chips"><span class="badge">🧭 ${rows.length} صانعاً بدون كلان</span></div>
+<div class="grid">${rows.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<div><b><a href="#channel=${c.id}" style="color:var(--txt)">${esc(c.name)}</a></b><small>مستقل</small></div>${favBtn(c)}</div>
 <div class="stats"><div><b>${fmt(c.subs)}</b><span>مشترك</span></div><div><b>${fmt(c.views)}</b><span>مشاهدة</span></div><div><b>${fmt(c.videos)}</b><span>فيديو</span></div></div></div>`).join("")||`<div class="empty">لا مستقلين مسجلين بعد</div>`}</div></div>`}
 function profileHead(c){return `<div class="banner" ${bn(c)?`style="background-image:url(${bn(c)})"`:""}></div>
 <div class="phead">${av(c)?`<img class="av" src="${av(c)}" alt="">`:""}<div><h1>${esc(c.name)}</h1>
@@ -528,47 +536,47 @@ function profileHead(c){return `<div class="banner" ${bn(c)?`style="background-i
 <button class="btn ghost" onclick="shareChannel('${c.id}')">مشاركة</button>
 <button class="btn" onclick="shareImage('${c.id}')">صورة إحصائيات</button></div></div>`}
 function officialKpis(c){return `<div class="kpis">
-<div class="kpi"><b>${full(c.subs)}</b><span>المشتركون (رسمي، مقرب)</span></div>
-<div class="kpi"><b>${full(c.views)}</b><span>إجمالي المشاهدات (رسمي)</span></div>
-<div class="kpi"><b>${full(c.videos)}</b><span>الفيديوهات (رسمي)</span></div>
-<div class="kpi"><b>${fmt(avg(c))}</b><span>متوسط المشاهدات للفيديو (محسوب)</span></div>
-<div class="kpi"><b>#${rankOf(c,CH,x=>x.subs)||"—"}</b><span>الترتيب بالمشتركين</span></div>
-<div class="kpi"><b>#${rankOf(c,CH,x=>x.views)||"—"}</b><span>الترتيب بالمشاهدات</span></div></div>`}
+<div class="kpi"><b>${full(c.subs)}</b><span>مشترك (مقرب)</span></div>
+<div class="kpi"><b>${full(c.views)}</b><span>مشاهدة</span></div>
+<div class="kpi"><b>${full(c.videos)}</b><span>فيديو</span></div>
+<div class="kpi"><b>${fmt(avg(c))}</b><span>متوسط المشاهدات</span></div>
+<div class="kpi"><b>#${rankOf(c,CH,x=>x.subs)||"—"}</b><span>ترتيب المشتركين</span></div>
+<div class="kpi"><b>#${rankOf(c,CH,x=>x.views)||"—"}</b><span>ترتيب المشاهدات</span></div></div>`}
 function viewChannel(id){const c=byId(id);if(!c)return `<div class="empty">القناة غير موجودة في قاعدة الموقع</div>`;
 const k=clanOf(c);
 return `<div class="fade">${profileHead(c)}${officialKpis(c)}
-${k&&c.type!=="كلان"?`<p>الكلان التابع له: <a href="#clan=${k.id}">${esc(k.name)}</a></p>`:c.type!=="كلان"?`<p>صانع مستقل (بدون كلان) · <a href="#independent">قائمة المستقلين</a></p>`:""}
-<p><button class="btn" onclick="cmpIds=['${c.id}'];location.hash='compare'">قارن مع صانع أو كلان آخر ⚔️</button></p>
-<h2 class="sec">📊 بيانات تقديرية من مواقع إحصائية</h2>${estBox(c)}
-<h2 class="sec">📈 النمو من قراءاتنا التاريخية</h2>${growthBox(c)}
-<h2 class="sec">🏅 الإنجازات</h2><div class="grid">${badges(c).map(b=>`<div class="rec"><span class="ic">🏅</span><div><b>${b}</b><span>رُصد بتاريخ ${HIST.start} من الأرقام الرسمية</span></div></div>`).join("")||`<div class="empty">لا إنجازات مسجلة بعد</div>`}</div>
-<p style="color:var(--mut);font-size:13px">المصدر الرسمي: YouTube Data API v3 · آخر تحديث: ${upd} · أرقام المشتركين العامة مقربة رسمياً.</p></div>`}
+${k&&c.type!=="كلان"?`<div class="chips"><a class="badge" href="#clan=${k.id}">🛡️ ${esc(k.name)}</a></div>`:c.type!=="كلان"?`<div class="chips"><a class="badge" href="#independent">🧭 مستقل</a></div>`:""}
+<p><button class="btn" onclick="cmpIds=['${c.id}'];location.hash='compare'">قارن ⚔️</button></p>
+<h2 class="sec">📊 تقديري</h2>${estBox(c)}
+<h2 class="sec">📈 النمو</h2>${growthBox(c)}
+<h2 class="sec">🏅 الإنجازات</h2><div class="grid">${badges(c).map(b=>`<div class="rec"><span class="ic">🏅</span><div><b>${b}</b><span>${HIST.start}</span></div></div>`).join("")||`<div class="empty">لا إنجازات بعد.</div>`}</div>
+<p class="shortnote">رسمي من يوتيوب · ${upd}</p></div>`}
 function viewClan(id){const k=byId(id);if(!k||k.type!=="كلان")return `<div class="empty">الكلان غير موجود</div>`;
 const m=members(k);
 return `<div class="fade">${profileHead(k)}${officialKpis(k)}
 <div class="kpis">
-<div class="kpi"><b>${m.length}</b><span>صانعاً مسجلاً في الموقع</span></div>
-<div class="kpi"><b>#${rankOf(k,clans,c=>c.subs)||"—"}</b><span>ترتيب الكلان بمشتركي قناته</span></div></div>
-${(()=>{const tg=sorted(m,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0)[0];return tg?`<div class="note">🚀 أكثر أعضاء ${esc(k.name)} نمواً منذ بدء الرصد: <a href="#channel=${tg.id}">${esc(tg.name)}</a> <span class="pos">${sgn(gainSubs(tg,null))}</span> مشتركاً فعلياً (${pctFmt(gainPct(tg,null))}).</div>`:""})()}
-<h2 class="sec">👥 أعضاء الكلان مرتبين بالمشتركين</h2>
-${m.length?table(sorted(m,c=>c.subs),[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["النمو الفعلي",c=>{const g=gainSubs(c,null);return g==null?"غير متوفر":`<span class="${g>=0?"pos":"neg"}">${sgn(g)}</span>`}],["الفيديوهات",c=>fmt(c.videos)]]):`<div class="empty">لا أعضاء مسجلين لهذا الكلان في الموقع بعد — لم نجد قنوات فردية مؤكدة لهم.</div>`}
-<h2 class="sec">📊 بيانات تقديرية من مواقع إحصائية</h2>${estBox(k)}
-<h2 class="sec">📈 النمو من قراءاتنا التاريخية</h2>${growthBox(k)}
-<p><a class="btn" href="#compare">قارن هذا الكلان بغيره ⚔️</a></p>
-<p style="color:var(--mut);font-size:13px">أرقام الكلان أعلاه هي أرقام قناته الرسمية وحدها؛ وكل صانع في القائمة برقم قناته منفصلاً، دون جمعها.</p></div>`}
+<div class="kpi"><b>${m.length}</b><span>صانعاً</span></div>
+<div class="kpi"><b>#${rankOf(k,clans,c=>c.subs)||"—"}</b><span>ترتيب الكلان</span></div></div>
+${(()=>{const tg=sorted(m,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0)[0];return tg?`<div class="note">🚀 الأسرع نمواً: <a href="#channel=${tg.id}">${esc(tg.name)}</a> <span class="pos">${sgn(gainSubs(tg,null))}</span> مشترك (${pctFmt(gainPct(tg,null))}).</div>`:""})()}
+<h2 class="sec">👥 الأعضاء</h2>
+${m.length?table(sorted(m,c=>c.subs),[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["النمو الفعلي",c=>{const g=gainSubs(c,null);return g==null?"غير متوفر":`<span class="${g>=0?"pos":"neg"}">${sgn(g)}</span>`}],["الفيديوهات",c=>fmt(c.videos)]]):`<div class="empty">لا أعضاء مسجلين بعد.</div>`}
+<h2 class="sec">📊 تقديري</h2>${estBox(k)}
+<h2 class="sec">📈 النمو</h2>${growthBox(k)}
+<p><a class="btn" href="#compare">قارن ⚔️</a></p>
+<p class="shortnote">أرقام قناة الكلان فقط، دون جمع الأعضاء.</p></div>`}
 let cmpIds=["powr","falcons"];
 function viewCompare(){const sel=cmpIds.map(byId).filter(Boolean);
-const metrics=[["المشتركون",c=>c.subs],["المشاهدات",c=>c.views],["الفيديوهات",c=>c.videos],["متوسط المشاهدات",avg],["نمو المشتركين فعلياً منذ الرصد",c=>gainSubs(c,null)],["مشاهدات مكتسبة فعلياً",c=>gainViews(c,null)],["مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["نمو 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
+const metrics=[["المشتركون",c=>c.subs],["المشاهدات",c=>c.views],["الفيديوهات",c=>c.videos],["متوسط المشاهدات",avg],["نمو المشتركين",c=>gainSubs(c,null)],["مشاهدات مكتسبة",c=>gainViews(c,null)],["مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["نمو 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
 return `<div class="fade"><h2 class="sec">⚔️ المقارنة</h2>
-<p style="color:var(--mut)">قارن حتى 4 صناع أو كلانات من قاعدة الموقع فقط. الفرق محسوب عن صاحب المركز الأول في كل مقياس. التقديري موسوم ومصدره في صفحة كل قناة.</p>
-<p><button class="btn ghost" onclick="shareCompare()">مشاركة رابط المقارنة 🔗</button></p>
+<div class="chips"><span class="badge">حتى 4</span><span class="badge">👑 الأول</span><span class="badge">التقديري موسوم</span></div>
+<p><button class="btn ghost" onclick="shareCompare()">مشاركة 🔗</button></p>
 <div class="vs">${[0,1,2,3].map(i=>`<select class="cmp controls" style="background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-family:inherit" onchange="cmpIds[${i}]=this.value;route()">
 <option value="">— بدون —</option>${CH.map(c=>`<option value="${c.id}" ${cmpIds[i]===c.id?"selected":""}>${esc(c.name)} (${esc(c.type)})</option>`).join("")}</select>`).join("")}</div>
 <div class="vs" style="margin-top:14px">${sel.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="">`:""}<div><b>${esc(c.name)}</b><small>${esc(c.type)}</small></div></div>
 ${metrics.map(m=>{const v=m[1](c),mx=Math.max(...sel.map(x=>m[1](x)||0));return `<div style="margin-top:11px"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--mut)">${m[0]}</span><b>${fmt(v)}${v!=null&&mx?" · "+Math.round(v/mx*100)+"٪":""}${v!=null&&mx&&v<mx?` <span class="neg">(${fmt(v-mx)})</span>`:v!=null&&mx?" 👑":""}</b></div><div class="bar"><i style="width:${v!=null&&mx?Math.max(2,v/mx*100):0}%"></i></div></div>`}).join("")}
 <button class="btn ghost" style="margin-top:13px" onclick="shareImage('${c.id}')">صورة إحصائيات</button></div>`).join("")}</div></div>`}
 function viewRecords(){const top=f=>sorted(CH,f)[0];
-const rec=(ic,t,c,v)=>c?`<div class="rec"><span class="ic">${ic}</span><div><b>${t}</b><span>${esc(c.name)} · رُصد ${HIST.start}</span></div><span class="val">${v}</span></div>`:"";
+const rec=(ic,t,c,v)=>c?`<div class="rec"><span class="ic">${ic}</span><div><b>${t}</b><span>${esc(c.name)}</span></div><span class="val">${v}</span></div>`:"";
 const race=creators.filter(c=>c.subs&&c.subs<1e6).sort((a,b)=>b.subs-a.subs).slice(0,5);
 const million=sorted(CH,c=>c.subs).filter(c=>c.subs>=1e6);
 return `<div class="fade"><h2 class="sec">🥇 الأرقام القياسية</h2>
@@ -581,57 +589,53 @@ ${rec("🔥","أعلى مشاهدات 30 يوماً (تقديري)",top(c=>EST[c
 ${rec("🚀","أكبر نمو مشتركين 30 يوماً (تقديري)",top(c=>EST[c.id]?.subs30d),"+"+fmt(EST[top(c=>EST[c.id]?.subs30d)?.id]?.subs30d))}
 </div>
 <h2 class="sec">🏁 سباق الوصول إلى مليون مشترك</h2>
-<p style="color:var(--mut);font-size:13.5px">معيار معلن: الأقرب حالياً لمليون مشترك بأرقام رسمية. ${million.length} قناة تجاوزت المليون أصلاً.</p>
+<div class="chips"><span class="badge">تجاوز المليون: ${million.length}</span></div>
 ${table(race,[["المشتركون",c=>fmt(c.subs)],["المتبقي للمليون",c=>fmt(1e6-c.subs)],["التقدم",c=>`<div class="bar"><i style="width:${c.subs/1e4}%"></i></div>`]])}
-<h2 class="sec">⚔️ ترتيب الكلانات بقنواتها الرسمية</h2>
-${table(sorted(clans,k=>k.subs).slice(0,5),[["مشتركو قناة الكلان",k=>fmt(k.subs)],["الصناع المسجلون",k=>members(k).length]])}
-<h2 class="sec">🗄️ الأرشيف والرصد التاريخي</h2>
-<div class="note">بدأ الرصد التاريخي الرسمي بتاريخ <b>${HIST.start}</b>، وحفظنا <b>${HIST.readings}</b> قراءة حتى الآن، آخر تحديث ${upd}. لا توجد قراءات قبل بدء الرصد ولا نخترع ماضياً؛ ترتيب الأسبوع/الشهر الماضي والنمو الفعلي يظهران تلقائياً كلما تجمعت قراءات يومية كافية.</div>
-<p style="color:var(--mut);font-size:13px">أرقام النمو الأسبوعي/الشهري/السنوي القياسية وأطول فترة صدارة تحتاج سجل قراءات أطول، وتُحسب من قراءاتنا المحفوظة فقط.</p></div>`}
-function viewNews(){return `<div class="fade"><h2 class="sec">📰 الأخبار والتحديثات</h2>
-<p style="color:var(--mut)">أخبار موثقة بمصادرها وتواريخها فقط، دون معلومات غير مؤكدة.</p>
+<h2 class="sec">⚔️ الكلانات</h2>
+${table(sorted(clans,k=>k.subs).slice(0,5),[["مشترك",k=>fmt(k.subs)],["الصناع",k=>members(k).length]])}
+<h2 class="sec">🗄️ الرصد</h2><div class="kpis"><div class="kpi"><b>${HIST.readings}</b><span>قراءة</span></div><div class="kpi"><b>${HIST.start}</b><span>بدء الرصد</span></div><div class="kpi"><b>${upd}</b><span>آخر تحديث</span></div></div>${moreBox(`<div class="note">النمو الأسبوعي/الشهري/السنوي يُحسب من القراءات المحفوظة متى اكتملت.</div>`)}</div>`}
+function viewNews(){return `<div class="fade"><h2 class="sec">📰 الأخبار</h2>
 <div class="grid">${NEWS.map(newsCard).join("")}</div></div>`}
 function viewFavorites(){const fav=CH.filter(c=>isFav(c.id));
 const alerts=fav.flatMap(c=>badges(c).map(b=>({c,b})));
 return `<div class="fade"><h2 class="sec">⭐ المفضلة</h2>
-<label style="display:flex;gap:8px;align-items:center;color:var(--mut)"><input type="checkbox" ${alertsOn?"checked":""} onchange="alertsOn=this.checked;localStorage.setItem('ays-alerts',alertsOn?'1':'0');route()"> تنبيهات إنجازات المفضلة داخل الموقع</label>
+<label style="display:flex;gap:8px;align-items:center;color:var(--mut)"><input type="checkbox" ${alertsOn?"checked":""} onchange="alertsOn=this.checked;localStorage.setItem('ays-alerts',alertsOn?'1':'0');route()"> تنبيهات الإنجازات</label>
 ${alertsOn&&alerts.length?`<h2 class="sec">🔔 تنبيهات</h2><div class="grid">${alerts.map(a=>`<div class="rec"><span class="ic">🔔</span><div><b>${esc(a.c.name)}</b><span>${a.b}</span></div></div>`).join("")}</div>`:""}
 ${fav.length?`<div class="grid" style="margin-top:16px">${fav.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="">`:""}<div><b><a href="#${c.type==="كلان"?"clan":"channel"}=${c.id}" style="color:var(--txt)">${esc(c.name)}</a></b><small>${esc(c.type)}</small></div>${favBtn(c)}</div>
 <div class="stats"><div><b>${fmt(c.subs)}</b><span>مشترك</span></div><div><b>${fmt(c.views)}</b><span>مشاهدة</span></div><div><b>#${rankOf(c,CH,x=>x.subs)||"—"}</b><span>الترتيب</span></div></div></div>`).join("")}</div>
 <p style="margin-top:16px"><button class="btn" onclick="cmpIds=${JSON.stringify(fav.slice(0,4).map(c=>c.id))};location.hash='compare'">قارن المفضلة ⚔️</button></p>`
-:`<div class="empty" style="margin-top:16px">لا مفضلة بعد — اضغط ☆ على أي كلان أو صانع لإضافته. تحفظ المفضلة في متصفحك.</div>`}</div>`}
+:`<div class="empty" style="margin-top:16px">لا مفضلة بعد — اضغط ☆ للإضافة.</div>`}</div>`}
 function viewServices(){return `<div class="fade"><h2 class="sec">✂️ خدماتي</h2>
-<div class="card"><h3 style="margin-top:0">قص مقاطع البودكاست وصناع المحتوى</h3>
-<p style="color:var(--mut)">اختيار أقوى لحظة، قص عمودي 1080×1920 عالي الجودة، ترجمة عربية متزامنة، وعنوان جذاب — للتيك توك واليوتيوب شورتس.</p>
-<p><b>باقة تجريبية للبداية:</b> 10 مقاطع — تواصل للسعر</p>
+<div class="card"><h3 style="margin-top:0">قص مقاطع</h3>
+<div class="chips"><span class="badge">1080×1920</span><span class="badge">ترجمة عربية</span><span class="badge">عنوان جذاب</span><span class="badge">تيك توك + شورتس</span></div>
+<div class="kpis"><div class="kpi"><b>10</b><span>مقاطع تجريبية</span></div><div class="kpi"><b>تواصل</b><span>للسعر</span></div></div>
 <p><a class="btn" href="https://www.tiktok.com/@ao5vp" target="_blank" rel="noopener">تيك توك @ao5vp</a>
 <a class="btn ghost" href="https://x.com/ao5vp" target="_blank" rel="noopener">إكس @ao5vp</a>
-<a class="btn ghost" href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">نماذج الشغل يوتيوب @Match29</a></p></div>
+<a class="btn ghost" href="https://www.youtube.com/@Match29" target="_blank" rel="noopener">نماذج @Match29</a></p></div>
 </div>`}
 function viewHistory(){
 const spanD=Math.max(0,Math.round((new Date(HIST.last)-new Date(HIST.start))/864e5));
 const win=(days,label)=>{const rows=sorted(CH,c=>gainSubs(c,days)).filter(c=>gainSubs(c,days)>0).slice(0,5);
-return `<div><h3>📈 نمو آخر ${label}</h3>${rows.length?table(rows,[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,days))}</span>`],["مشاهدات مكتسبة",c=>sgn(gainViews(c,days))]]):`<div class="empty">بانتظار قراءات كافية لهذه الفترة.</div>`}</div>`};
+return `<div><h3>📈 نمو آخر ${label}</h3>${rows.length?table(rows,[["مشتركون",c=>`<span class="pos">${sgn(gainSubs(c,days))}</span>`],["مشاهدات مكتسبة",c=>sgn(gainViews(c,days))]]):`<div class="empty">بانتظار قراءات.</div>`}</div>`};
 return `<div class="fade"><h2 class="sec">📈 الإحصائيات التاريخية</h2>
-<p style="color:var(--mut)">نمو المشتركين والمشاهدات من قراءاتنا الرسمية المحفوظة منذ ${HIST.start} (${HIST.readings} قراءة، آخرها ${upd}). لا بيانات مخترعة: الفترات الأطول تكتمل تلقائياً مع القراءات اليومية${spanD<90?`، والمتاح فعلياً حتى الآن ${spanD} يوم منذ بدء الرصد`:""}.</p>
+<div class="chips"><span class="badge">منذ ${HIST.start}</span><span class="badge">${HIST.readings} قراءة</span><span class="badge">المتاح ${spanD} يوم</span></div>
 <div class="trendgrid">${win(7,"7 أيام")}${win(30,"30 يوماً")}</div>
 <div class="trendgrid" style="margin-top:12px">${win(90,"90 يوماً")}
-<div><h3>🗄️ منذ بدء الرصد</h3>${table(sorted(CH,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0).slice(0,5),[["نمو المشتركين فعلياً",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))],["مشاهدات مكتسبة",c=>sgn(gainViews(c,null))]])}</div></div>
-<div class="quicklinks"><a href="#rankings">🏆 الترتيب العام</a><a href="#home">📊 إحصائيات آخر تحديث</a><a href="#status">🗄️ حالة البيانات</a></div>
+<div><h3>🗄️ منذ بدء الرصد</h3>${table(sorted(CH,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0).slice(0,5),[["مشتركون",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))],["مشاهدات مكتسبة",c=>sgn(gainViews(c,null))]])}</div></div>
+<div class="quicklinks"><a href="#rankings">🏆 الترتيب</a><a href="#home">📊 آخر تحديث</a><a href="#status">🗄️ البيانات</a></div>
 </div>`}
 function viewStatus(){const withSeries=CH.filter(c=>seriesOf(c).length>=2).length;
 const withEst=CH.filter(c=>EST[c.id]).length;
 return `<div class="fade"><h2 class="sec">🩺 حالة البيانات</h2>
-<p style="color:var(--mut)">لوحة مراقبة للقراءة فقط: حالة تحديث البيانات وجلب إحصائيات يوتيوب، دون أي إمكانية لإضافة أو حذف صناع أو كلانات.</p>
 <div class="kpis">
-<div class="kpi"><b>${upd}</b><span>آخر جمع رسمي ناجح</span></div>
-<div class="kpi"><b>${CH.length}</b><span>قناة في القاعدة (${clans.length} كلاناً + ${creators.length} صانعاً)</span></div>
-<div class="kpi"><b>${HIST.readings}</b><span>قراءة تاريخية محفوظة منذ ${HIST.start}</span></div>
-<div class="kpi"><b>${withSeries}/${CH.length}</b><span>قناة لديها قراءتان فأكثر (نمو ورسم فعلي)</span></div>
-<div class="kpi"><b>${withEst}/${CH.length}</b><span>قناة لديها بيانات تقديرية موسومة المصدر</span></div>
-<div class="kpi"><b>يومياً</b><span>موعد التحديث التلقائي للأرقام الرسمية</span></div>
+<div class="kpi"><b>${upd}</b><span>آخر تحديث</span></div>
+<div class="kpi"><b>${CH.length}</b><span>قناة (${clans.length} كلان + ${creators.length} صانع)</span></div>
+<div class="kpi"><b>${HIST.readings}</b><span>قراءة منذ ${HIST.start}</span></div>
+<div class="kpi"><b>${withSeries}/${CH.length}</b><span>قناة بنمو فعلي</span></div>
+<div class="kpi"><b>${withEst}/${CH.length}</b><span>قناة بتقديري</span></div>
+<div class="kpi"><b>يومياً</b><span>تحديث الأرقام</span></div>
 </div>
-<div class="note">المصدر الرسمي: YouTube Data API v3 عبر جمع محلي مجدول، والمفتاح محفوظ في التخزين الآمن ولا يظهر في الموقع. عند فشل الجمع تبقى الأرقام السابقة الصحيحة معروضة ولا تُستبدل ببيانات وهمية. الإعلانات: واحد لكل شركة (Adsterra وAdSense وInfolinks) أسفل المحتوى وفي الترويسة.</div>
+${moreBox(`<div class="note">المصدر: YouTube Data API v3. عند فشل الجمع تبقى الأرقام السابقة. الإعلانات: واحد لكل شركة.</div>`)}
 </div>`}
 function shareCompare(){const ids=cmpIds.filter(Boolean).join(",");const url=location.origin+location.pathname+"#compare="+ids;
 if(navigator.share)navigator.share({title:"مقارنة | Arab YouTube Stats",url});else navigator.clipboard?.writeText(url).then(()=>alert("نُسخ رابط المقارنة"))}
