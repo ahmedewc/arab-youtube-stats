@@ -434,12 +434,11 @@ const hrsSorted=gains.map(g=>g.hours).sort((a,b)=>a-b);
 const medHrs=hrsSorted.length?hrsSorted[Math.floor(hrsSorted.length/2)]:0;
 const periodText=medHrs>=44?`آخر ${Math.round(medHrs/24)} أيام تقريباً`:`آخر ${Math.round(medHrs)} ساعة تقريباً`;
 const rangeText=gains.length?`من ${fmtDT(gains.map(g=>g.from).sort()[0])} إلى ${fmtDT(gains.map(g=>g.to).sort().slice(-1)[0])} بتوقيت الرياض`:"";
-const topCreatorSubs=sorted(creators,c=>dSubs(c)).filter(c=>dSubs(c)>0).slice(0,5);
 const topCreatorViews=sorted(creators,c=>dViews(c)).filter(c=>dViews(c)>0).slice(0,5);
-const clanDaily=sorted(clans,c=>dSubs(c));
-const topClan=clanDaily.filter(c=>dSubs(c)>0).slice(0,5);
-const biggest=sorted(CH,c=>dSubs(c)).filter(c=>dSubs(c)>0)[0]||null;
-const creatorRankToday=sorted(creators,c=>dSubs(c)).slice(0,10);
+const clanDaily=sorted(clans,c=>dViews(c));
+const topClanViews=clanDaily.filter(c=>dViews(c)>0).slice(0,5);
+const biggest=sorted(CH,c=>dViews(c)).filter(c=>dViews(c)>0)[0]||null;
+const creatorRankToday=sorted(creators,c=>dViews(c)).slice(0,10);
 const sumD=(arr,f)=>arr.reduce((a,c)=>a+(f(c)||0),0);
 const risers=withDaily.filter(c=>dSubs(c)>0).length;
 const newVideos=sumD(withDaily,c=>Math.max(0,dVideos(c)||0));
@@ -456,25 +455,23 @@ ${withDaily.length?`<section class="block">${head("📊 ملخص تغيرات ا
 <div class="kpi"><span class="ic">🚀</span><b>${risers}</b><span>قناة ارتفع رقم مشتركيها المعلن في الفترة</span></div>
 <div class="kpi"><span class="ic">🎞️</span><b>+${fmt(newVideos)}</b><span>فيديو جديد في الفترة</span></div>
 </div>
-${biggest?`<div class="note">🔥 أكبر قفزة برقم المشتركين المعلن في الفترة: <a href="#${biggest.type==="كلان"?"clan":"channel"}=${biggest.id}"><b>${esc(biggest.name)}</b></a> زاد <b>${sgnFull(dSubs(biggest))}</b> في الرقم المعلن خلال الفترة.</div>`:""}
-<div class="note">⚠️ ليش القفزات 10 آلاف؟ يوتيوب ينشر عدد المشتركين مقرباً لثلاثة أرقام فقط: القناة بين مليون و10 ملايين يتحرك رقمها المعلن بخطوات 10,000، فقفزة ‎+10,000‎ تعني أن الرقم تجاوز حد التقريب التالي، وليست بالضرورة 10 آلاف مشترك جديد فعلياً في الفترة؛ الزيادة الحقيقية قد تكون أقل بكثير ولا يعرفها إلا صاحب القناة. أما المشاهدات فأرقامها دقيقة غير مقربة.</div>
+${biggest?`<div class="note">🔥 أكبر زيادة بالمشاهدات في الفترة: <a href="#${biggest.type==="كلان"?"clan":"channel"}=${biggest.id}"><b>${esc(biggest.name)}</b></a> كسب <b>${sgnFull(dViews(biggest))}</b> مشاهدة خلال الفترة.</div>`:""}
+<div class="note">⚠️ ليش القفزات 10 آلاف؟ يوتيوب ينشر عدد المشتركين مقرباً لثلاثة أرقام فقط: القناة بين مليون و10 ملايين يتحرك رقمها المعلن بخطوات 10,000، فقفزة ‎+10,000‎ تعني أن الرقم تجاوز حد التقريب التالي، وليست بالضرورة 10 آلاف مشترك جديد فعلياً في الفترة؛ الزيادة الحقيقية قد تكون أقل بكثير ولا يعرفها إلا صاحب القناة. أما المشاهدات فأرقامها دقيقة غير مقربة، لذلك ترتيب جداول الفترة أساسه زيادة المشاهدات فقط، ولا نرتّب برقم المشتركين المقرب.</div>
 </section>
-<section class="block">${head("🚀 الأكثر زيادة في الفترة","من قراءاتنا الرسمية الفعلية ("+periodText+")، لا تقديرات")}
+<section class="block">${head("🚀 الأكثر زيادة بالمشاهدات في الفترة","مرتبة تنازلياً بزيادة المشاهدات الدقيقة من قراءاتنا الرسمية الفعلية ("+periodText+")، لا تقديرات ولا ترتيب بالمشتركين المقربين")}
 <div class="trendgrid">
-<div><h3>👥 أكثر الصناع زيادة برقم المشتركين المعلن في الفترة</h3>
-${topCreatorSubs.length?table(topCreatorSubs,[["زيادة الفترة",c=>pos(dSubs(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا زيادة برقم المشتركين المعلن مسجلة في الفترة بعد.</div>`}</div>
 <div><h3>👀 أكثر الصناع زيادة بالمشاهدات في الفترة</h3>
 ${topCreatorViews.length?table(topCreatorViews,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا مشاهدات مكتسبة مسجلة في الفترة بعد.</div>`}</div>
+<div><h3>🛡️ أكثر الكلانات زيادة بالمشاهدات في الفترة</h3>
+${topClanViews.length?table(topClanViews,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]]):`<div class="empty">لا مشاهدات مكتسبة لقنوات الكلانات مسجلة في الفترة بعد.</div>`}</div>
 </div>
-<h3 style="margin:18px 0 10px;font-size:16.5px">🛡️ أكثر الكلانات نمواً في الفترة</h3>
-${topClan.length?table(topClan,[["زيادة رقم مشتركي قناة الكلان المعلن في الفترة",c=>pos(dSubs(c))],["مشاهدات الفترة",c=>pos(dViews(c))],["المشتركون الآن",c=>fmt(c.subs)]]):`<div class="empty">لا نمو مسجل لقنوات الكلانات في الفترة بعد، أرقام المشتركين الرسمية مقربة من يوتيوب.</div>`}
 </section>
-<section class="block">${head("🏆 ترتيب نمو الفترة","الصناع والكلانات حسب زيادة رقم المشتركين المعلن في الفترة",`<a class="more" href="#rankings">الترتيب العام ←</a>`)}
+<section class="block">${head("🏆 ترتيب نمو الفترة حسب المشاهدات","الصناع والكلانات مرتبون تنازلياً بزيادة المشاهدات الدقيقة في الفترة فقط",`<a class="more" href="#rankings">الترتيب العام ←</a>`)}
 <div class="trendgrid">
-<div><h3>🎬 ترتيب الصناع حسب نمو الفترة</h3>
-${table(creatorRankToday,[["زيادة الفترة",c=>pos(dSubs(c))],["مشاهدات الفترة",c=>pos(dViews(c))]])}</div>
-<div><h3>🛡️ ترتيب الكلانات حسب نمو الفترة</h3>
-${table(clanDaily,[["زيادة الفترة",c=>pos(dSubs(c))],["مشاهدات الفترة",c=>pos(dViews(c))]])}</div>
+<div><h3>🎬 ترتيب الصناع حسب مشاهدات الفترة</h3>
+${table(creatorRankToday,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]])}</div>
+<div><h3>🛡️ ترتيب الكلانات حسب مشاهدات الفترة</h3>
+${table(clanDaily,[["مشاهدات الفترة",c=>pos(dViews(c))],["المشاهدات الآن",c=>fmt(c.views)]])}</div>
 </div>
 <p style="color:var(--mut);font-size:12.5px;margin:10px 0 0">أرقام الكلان هي أرقام قناته الرسمية وحدها، وكل صانع برقمه منفصلاً. القنوات بلا قراءة مقارنة قبل نحو يوم لا تظهر في نمو الفترة حتى تكتمل قراءاتها.</p>
 </section>`:`<section class="block"><div class="empty">بانتظار قراءتين بفارق نحو يوم لإظهار نمو الفترة الفعلي.</div></section>`}
