@@ -234,6 +234,40 @@ table.sbtable .chan img{width:42px;height:42px}
 .ytlink:hover{border-color:var(--red);text-decoration:none}
 .controls .minf{flex:0 1 150px;min-width:120px}
 @media(max-width:640px){.podium{grid-template-columns:1fr 1fr 1fr;gap:7px}.pod{padding:10px 5px}.pod img{width:44px;height:44px}.pod b{font-size:13px}.pod .pv{font-size:15px}table.sbtable{min-width:720px}}
+
+/* تطوير بصري باتجاه مرجع البطاقات الملونة (2026-12-30) مع الحفاظ على هوية ClanStats */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}
+.panel>.phead2{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;letter-spacing:.02em;margin:0 0 14px;color:var(--txt)}
+.panel>.phead2 .more{margin-inline-start:auto;font-size:13px;font-weight:700}
+.kpis.six{grid-template-columns:repeat(3,1fr)}
+.kpi.tint{border:0;text-align:center;padding:16px 10px}
+.kpi.tint .ic{font-size:15px;margin-bottom:1px}
+.kpi.tint span{font-size:12px;font-weight:700;letter-spacing:.03em;color:color-mix(in srgb,var(--txt) 72%,transparent)}
+.kpi.tint b{font-size:25px}
+.kpi.t1{background:linear-gradient(160deg,#1d3a5f,#16283f)}.kpi.t1 b{color:#5eb2f2}
+.kpi.t2{background:linear-gradient(160deg,#14532d,#123524)}.kpi.t2 b{color:#4ade80}
+.kpi.t3{background:linear-gradient(160deg,#5b2333,#3d1a26)}.kpi.t3 b{color:#fb7185}
+.kpi.t4{background:linear-gradient(160deg,#57451a,#3d3013)}.kpi.t4 b{color:#facc15}
+.kpi.t5{background:linear-gradient(160deg,#3b2a63,#2a1f47)}.kpi.t5 b{color:#a78bfa}
+.kpi.t6{background:linear-gradient(160deg,#5c2340,#40182c)}.kpi.t6 b{color:#f472b6}
+html[data-theme=light] .kpi.tint span{color:rgba(255,255,255,.82)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 10px;color:var(--txt);font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit;text-align:center;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--acc);text-decoration:none}
+.tile .ic{font-size:26px;line-height:1}
+.tile small{color:var(--mut);font-weight:500;font-size:12px}
+.winner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:16px;padding:13px 16px;margin:14px 0;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 2px 0;font-size:13.5px;color:var(--mut)}
+.legend .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+.archgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.archcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--txt);transition:transform .15s,border-color .15s;display:block}
+.archcard:hover{transform:translateY(-2px);border-color:var(--acc2);text-decoration:none}
+.archcard .hd{display:flex;align-items:center;gap:11px}.archcard .hd img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.archcard .hd b{font-size:15.5px}.archcard .hd small{color:var(--mut);display:block;font-size:12.5px}
+.archcard .rows{margin-top:12px;display:grid;gap:5px;font-size:13.5px;color:var(--mut)}
+.archcard .rows b{color:var(--txt);float:left}
+.charttabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}.kpis.six{grid-template-columns:1fr 1fr}.panel{padding:13px}.kpi.tint b{font-size:21px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
 </head>
@@ -434,7 +468,7 @@ if(s.length<2)return `<div class="empty">📈 بانتظار قراءات جدي
 const all=growthIn(c,null,"subs"),allV=growthIn(c,null,"views"),w7=growthIn(c,7,"subs"),w30=growthIn(c,30,"subs");
 const win=(g,label)=>g&&g.spanDays>=1?`<div class="kpi"><b class="${g.abs>=0?"pos":"neg"}">${sgn(g.abs)}</b><span>${label} (${pctFmt(g.pct)})</span></div>`
 :`<div class="kpi"><b>—</b><span>${label}</span></div>`;
-return `<canvas class="chart" id="ch1" role="img" aria-label="رسم نمو مشتركي ${esc(c.name)}"></canvas>
+return `<div class="charttabs tabs">${[["subs","المشتركون"],["views","المشاهدات"],["videos","الفيديوهات"]].map(m=>`<button class="${chartMetric===m[0]?"on":""}" onclick="setChartMetric('${m[0]}','${c.id}')">${m[1]}</button>`).join("")}</div><canvas class="chart" id="ch1" role="img" aria-label="رسم نمو ${esc(c.name)}"></canvas>
 <div class="kpis">
 <div class="kpi"><b class="${all.abs>=0?"pos":"neg"}">${sgnFull(all.abs)}</b><span>مشتركون منذ الرصد (${pctFmt(all.pct)})</span></div>
 <div class="kpi"><b class="${allV.abs>=0?"pos":"neg"}">${sgn(allV.abs)}</b><span>مشاهدات منذ الرصد</span></div>
@@ -442,8 +476,10 @@ ${all.spanDays>=7?win(w7,"نمو آخر 7 أيام"):`<div class="kpi"><b>—</b
 ${all.spanDays>=30?win(w30,"نمو آخر 30 يوماً"):`<div class="kpi"><b>—</b><span>آخر 30 يوماً</span></div>`}
 </div>
 ${moreBox(`<div class="note">${s.length} قراءة رسمية · ${esc(all.from.slice(0,10))} ← ${esc(all.to.slice(0,10))} · YouTube Data API v3. فترات 7/30/90 يوماً تظهر متى اكتملت قراءاتها.</div>`)}`}
+let chartMetric="subs";
+function setChartMetric(m,id){chartMetric=m;route(true)}
 function drawSeries(c){const cv=$("ch1");if(!cv||!c)return;const s=seriesOf(c);if(s.length<2)return;
-const x=cv.getContext("2d");if(!x)return;const W=cv.width=cv.offsetWidth*2,H=cv.height=380,vals=s.map(r=>r.subs);
+const x=cv.getContext("2d");if(!x)return;const W=cv.width=cv.offsetWidth*2,H=cv.height=380,vals=s.map(r=>r[chartMetric]??r.subs);
 const mn=Math.min(...vals),mx=Math.max(...vals),pad=(mx-mn)*.15||Math.max(1,mx*.01);
 const px=i=>70+i*(W-110)/(vals.length-1),py=v=>H-70-((v-mn+pad)/((mx-mn)+2*pad))*(H-130);
 x.strokeStyle="rgba(147,163,189,.35)";x.lineWidth=2;
@@ -584,20 +620,57 @@ function profileHead(c){return `<div class="banner" ${bn(c)?`style="background-i
 <div class="acts">${favBtn(c)}<a class="btn ghost" href="https://www.youtube.com/${c.handle?"@"+c.handle:""}" target="_blank" rel="noopener">قناة يوتيوب ↗</a>
 <button class="btn ghost" onclick="shareChannel('${c.id}')">مشاركة</button>
 <button class="btn" onclick="shareImage('${c.id}')">صورة إحصائيات</button></div></div>`}
-function officialKpis(c){return `<p class="shortnote">رسمي من يوتيوب</p><div class="kpis">
-<div class="kpi"><b>${full(c.subs)}</b><span>مشترك (مقرب)</span></div>
-<div class="kpi"><b>${full(c.views)}</b><span>مشاهدة</span></div>
-<div class="kpi"><b>${full(c.videos)}</b><span>فيديو</span></div>
-<div class="kpi"><b>${fmt(avg(c))}</b><span>متوسط المشاهدات</span></div>
-<div class="kpi"><b>#${rankOf(c,CH,x=>x.subs)||"—"}</b><span>ترتيب المشتركين</span></div>
-<div class="kpi"><b>#${rankOf(c,CH,x=>x.views)||"—"}</b><span>ترتيب المشاهدات</span></div></div>`}
+function officialKpis(c){return `<div class="panel"><p class="phead2">📊 الإحصائيات العامة <span class="badge">رسمي من يوتيوب</span></p><div class="kpis six">
+<div class="kpi tint t1"><span class="ic">👥</span><span>مشترك (مقرب)</span><b>${full(c.subs)}</b></div>
+<div class="kpi tint t2"><span class="ic">👀</span><span>مشاهدة</span><b>${full(c.views)}</b></div>
+<div class="kpi tint t3"><span class="ic">🎬</span><span>فيديو</span><b>${full(c.videos)}</b></div>
+<div class="kpi tint t4"><span class="ic">📈</span><span>متوسط المشاهدات</span><b>${fmt(avg(c))}</b></div>
+<div class="kpi tint t5"><span class="ic">🏆</span><span>ترتيب المشتركين</span><b>#${rankOf(c,CH,x=>x.subs)||"—"}</b></div>
+<div class="kpi tint t6"><span class="ic">🔥</span><span>ترتيب المشاهدات</span><b>#${rankOf(c,CH,x=>x.views)||"—"}</b></div></div></div>`}
+
+function scrollToId(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}
+function tilesHTML(items){return `<div class="tiles">${items.map(t=>t.href?`<a class="tile" href="${t.href}"${t.ext?' target="_blank" rel="noopener"':""}><span class="ic">${t.ic}</span>${t.label}${t.sub?`<small>${t.sub}</small>`:""}</a>`:`<button class="tile" onclick="${t.onclick}"><span class="ic">${t.ic}</span>${t.label}${t.sub?`<small>${t.sub}</small>`:""}</button>`).join("")}</div>`}
+function archiveRows(c){const s=seriesOf(c);if(!s.length)return `<div class="empty">لا قراءات محفوظة بعد.</div>`;
+const rows=[...s].reverse().map((r,i,arr)=>{const prev=arr[i+1];const dv=prev?r.views-prev.views:null;const ds=prev?r.subs-prev.subs:null;
+return `<tr><td class="num">${r.t.slice(0,10)}</td><td class="num">${full(r.subs)}${ds?` <span class="${ds>=0?"pos":"neg"}">(${sgn(ds)})</span>`:""}</td><td class="num">${full(r.views)}${dv!=null?` <span class="${dv>=0?"pos":"neg"}">(${sgn(dv)})</span>`:""}</td><td class="num">${full(r.videos)}</td></tr>`}).join("");
+return `<div class="tblwrap"><table><thead><tr><th>التاريخ</th><th>المشتركون (مقرب)</th><th>المشاهدات</th><th>الفيديوهات</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="shortnote">${s.length} قراءة رسمية محفوظة · ${s[0].t.slice(0,10)} ← ${s[s.length-1].t.slice(0,10)} · YouTube Data API v3. التغيّر بين كل قراءة والتي قبلها.</p>`}
+function viewArchive(id){const c=byId(id);if(!c)return `<div class="empty">القناة غير موجودة في قاعدة الموقع</div>`;
+const s=seriesOf(c);const g=growthIn(c,null,"views"),gs=growthIn(c,null,"subs");
+return `<div class="fade">${profileHead(c)}
+<div class="panel"><p class="phead2">🗄️ الأرشيف التاريخي — ${esc(c.name)}</p>
+<div class="kpis">
+<div class="kpi tint t1"><span>قراءة محفوظة</span><b>${s.length}</b></div>
+<div class="kpi tint t2"><span>مشاهدات مكتسبة منذ الرصد</span><b>${g?sgn(g.abs):"—"}</b></div>
+<div class="kpi tint t5"><span>نمو المشتركين منذ الرصد</span><b>${gs?sgnFull(gs.abs):"—"}</b></div>
+<div class="kpi tint t4"><span>أول قراءة</span><b>${s.length?s[0].t.slice(0,10):"—"}</b></div></div></div>
+${tilesHTML([{ic:"🛡️",label:c.type==="كلان"?"صفحة الكلان":"صفحة الصانع",href:"#"+(c.type==="كلان"?"clan=":"channel=")+c.id},{ic:"📈",label:"النمو والرسم",onclick:"scrollToId('archChart')"},{ic:"⚔️",label:"قارن",onclick:`cmpIds=['${c.id}'];location.hash='compare'`},{ic:"🗄️",label:"أرشيف الكلانات",href:"#history"}])}
+<h2 class="sec" id="archChart">📈 الرسم البياني</h2>${growthBox(c)}
+<h2 class="sec">🗓️ كل القراءات</h2>${archiveRows(c)}</div>`}
+function clanArchiveCards(){return `<div class="archgrid">${sorted(clans,k=>k.subs).map(k=>{const s=seriesOf(k);const g=growthIn(k,null,"views");
+return `<a class="archcard" href="#archive=${k.id}"><div class="hd">${av(k)?`<img src="${av(k)}" alt="">`:""}<div><b>${esc(k.name)}</b><small>${members(k).length} صانعاً · ${s.length} قراءة</small></div></div>
+<div class="rows"><span>المشتركون <b>${fmt(k.subs)}</b></span><span>المشاهدات <b>${fmt(k.views)}</b></span><span>مشاهدات منذ الرصد <b class="${g&&g.abs>=0?"pos":"neg"}">${g?sgn(g.abs):"—"}</b></span><span>الرصد <b>${s.length?s[0].t.slice(0,10)+" ← "+s[s.length-1].t.slice(0,10):"—"}</b></span></div></a>`}).join("")}</div>`}
+const CMP_COLORS=["#22c55e","#38bdf8","#f5c451","#f472b6"];
+function drawCompareChart(){const cv=$("cmpChart");if(!cv)return;const sel=cmpIds.map(byId).filter(Boolean);if(sel.length<2)return;
+const x=cv.getContext("2d");if(!x)return;const W=cv.width=cv.offsetWidth*2,H=cv.height=380;
+const lines=sel.map((c,i)=>{const s=seriesOf(c);if(s.length<2||!s[0].views)return null;return{color:CMP_COLORS[i%4],pts:s.map(r=>(r.views/s[0].views-1)*100),t0:s[0].t,t1:s[s.length-1].t}}).filter(Boolean);
+if(!lines.length)return;const all=lines.flatMap(l=>l.pts);const mn=Math.min(0,...all),mx=Math.max(...all);const pad=(mx-mn)*.15||.01;
+const px=(i,n)=>70+i*(W-110)/Math.max(1,n-1),py=v=>H-70-((v-mn+pad)/((mx-mn)+2*pad))*(H-130);
+x.strokeStyle="rgba(147,163,189,.35)";x.lineWidth=2;[mn,mx].forEach(v=>{x.beginPath();x.moveTo(70,py(v));x.lineTo(W-40,py(v));x.stroke()});
+x.fillStyle="#93a3bd";x.font="500 24px 'IBM Plex Sans Arabic',sans-serif";x.textAlign="left";
+x.fillText(mx.toFixed(2)+"٪",6,py(mx)+8);x.fillText(mn.toFixed(2)+"٪",6,py(mn)+8);
+x.textAlign="center";x.fillText(lines[0].t0.slice(0,10),px(0,2)+30,H-24);x.fillText(lines[0].t1.slice(0,10),W-70,H-24);
+lines.forEach(l=>{x.strokeStyle=l.color;x.lineWidth=4;x.beginPath();l.pts.forEach((v,i)=>{i?x.lineTo(px(i,l.pts.length),py(v)):x.moveTo(px(i,l.pts.length),py(v))});x.stroke();
+x.fillStyle=l.color;l.pts.forEach((v,i)=>{x.beginPath();x.arc(px(i,l.pts.length),py(v),6,0,7);x.fill()})})}
+
 function viewChannel(id){const c=byId(id);if(!c)return `<div class="empty">القناة غير موجودة في قاعدة الموقع</div>`;
 const k=clanOf(c);
 return `<div class="fade">${profileHead(c)}${officialKpis(c)}
 ${k&&c.type!=="كلان"?`<div class="chips"><a class="badge" href="#clan=${k.id}">🛡️ ${esc(k.name)}</a></div>`:c.type!=="كلان"?`<div class="chips"><a class="badge" href="#independent">🧭 مستقل</a></div>`:""}
-<p><button class="btn" onclick="cmpIds=['${c.id}'];location.hash='compare'">قارن ⚔️</button></p>
+${tilesHTML([{ic:"⚔️",label:"قارن",onclick:`cmpIds=['${c.id}'];location.hash='compare'`},{ic:"🗄️",label:"الأرشيف التاريخي",href:"#archive="+c.id},{ic:"📈",label:"النمو والرسم",onclick:"scrollToId('growthSec')"},{ic:"🏆",label:"الترتيب",href:"#rankings"}])}
 <h2 class="sec">📊 تقديري</h2>${estBox(c)}
-<h2 class="sec">📈 النمو</h2>${growthBox(c)}
+<h2 class="sec" id="growthSec">📈 النمو</h2>${growthBox(c)}
+<h2 class="sec">🗓️ آخر القراءات</h2>${archiveRows(c)}
 <h2 class="sec">🏅 الإنجازات</h2><div class="grid">${badges(c).map(b=>`<div class="rec"><span class="ic">🏅</span><div><b>${b}</b><span>${HIST.start}</span></div></div>`).join("")||`<div class="empty">لا إنجازات بعد.</div>`}</div>
 <p class="shortnote">رسمي من يوتيوب · ${upd}</p></div>`}
 function viewClan(id){const k=byId(id);if(!k||k.type!=="كلان")return `<div class="empty">الكلان غير موجود</div>`;
@@ -607,23 +680,27 @@ return `<div class="fade">${profileHead(k)}${officialKpis(k)}
 <div class="kpi"><b>${m.length}</b><span>صانعاً</span></div>
 <div class="kpi"><b>#${rankOf(k,clans,c=>c.subs)||"—"}</b><span>ترتيب الكلان</span></div></div>
 ${(()=>{const tg=sorted(m,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0)[0];return tg?`<div class="note">🚀 الأسرع نمواً: <a href="#channel=${tg.id}">${esc(tg.name)}</a> <span class="pos">${sgn(gainSubs(tg,null))}</span> مشترك (${pctFmt(gainPct(tg,null))}).</div>`:""})()}
-<h2 class="sec">👥 الأعضاء</h2>
+${tilesHTML([{ic:"👥",label:"الأعضاء",sub:m.length+" صانعاً",onclick:"scrollToId('membersSec')"},{ic:"🗄️",label:"الأرشيف التاريخي",href:"#archive="+k.id},{ic:"⚔️",label:"قارن الكلان",onclick:`cmpIds=['${k.id}'];location.hash='compare'`},{ic:"📈",label:"النمو والرسم",onclick:"scrollToId('growthSec')"}])}
+<h2 class="sec" id="membersSec">👥 الأعضاء</h2>
 ${m.length?table(sorted(m,c=>c.subs),[["المشتركون",c=>fmt(c.subs)],["المشاهدات",c=>fmt(c.views)],["النمو الفعلي",c=>{const g=gainSubs(c,null);return g==null?"غير متوفر":`<span class="${g>=0?"pos":"neg"}">${sgn(g)}</span>`}],["الفيديوهات",c=>fmt(c.videos)]]):`<div class="empty">لا أعضاء مسجلين بعد.</div>`}
 <h2 class="sec">📊 تقديري</h2>${estBox(k)}
-<h2 class="sec">📈 النمو</h2>${growthBox(k)}
-<p><a class="btn" href="#compare">قارن ⚔️</a></p>
+<h2 class="sec" id="growthSec">📈 النمو</h2>${growthBox(k)}
+<h2 class="sec">🗓️ أرشيف القراءات</h2>${archiveRows(k)}
 <p class="shortnote">أرقام قناة الكلان فقط، دون جمع الأعضاء.</p></div>`}
 let cmpIds=["powr","falcons"];
 function viewCompare(){const sel=cmpIds.map(byId).filter(Boolean);
 const metrics=[["المشتركون",c=>c.subs],["المشاهدات",c=>c.views],["الفيديوهات",c=>c.videos],["متوسط المشاهدات",avg],["نمو المشتركين",c=>gainSubs(c,null)],["مشاهدات مكتسبة",c=>gainViews(c,null)],["مشاهدات 30 يوماً (تقديري)",c=>EST[c.id]?.views30d],["نمو 30 يوماً (تقديري)",c=>EST[c.id]?.subs30d]];
+const wins=sel.map(c=>({c,n:metrics.filter(m=>{const v=m[1](c);return v!=null&&v===Math.max(...sel.map(x=>m[1](x)||0))&&v>0}).length})).sort((a,b)=>b.n-a.n);
 return `<div class="fade"><h2 class="sec">⚔️ المقارنة</h2>
 <div class="chips"><span class="badge">حتى 4</span><span class="badge">👑 الأول</span><span class="badge">التقديري موسوم</span></div>
-<p><button class="btn ghost" onclick="shareCompare()">مشاركة 🔗</button></p>
+${sel.length>1&&wins[0].n?`<div class="winner">👑 المتقدم: ${esc(wins[0].c.name)} — الأول في ${wins[0].n} من ${metrics.length} مقاييس${wins[1]?` · يليه ${esc(wins[1].c.name)} (${wins[1].n})`:""}</div>`:""}
+<p><button class="btn ghost" onclick="shareCompare()">مشاركة 🔗</button> <button class="btn ghost" onclick="cmpIds=['powr','falcons'];route()">إعادة تعيين</button></p>
 <div class="vs">${[0,1,2,3].map(i=>`<select class="cmp controls" style="background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-family:inherit" onchange="cmpIds[${i}]=this.value;route()">
 <option value="">— بدون —</option>${CH.map(c=>`<option value="${c.id}" ${cmpIds[i]===c.id?"selected":""}>${esc(c.name)} (${esc(c.type)})</option>`).join("")}</select>`).join("")}</div>
 <div class="vs" style="margin-top:14px">${sel.map(c=>`<div class="card"><div class="hd">${av(c)?`<img src="${av(c)}" alt="">`:""}<div><b>${esc(c.name)}</b><small>${esc(c.type)}</small></div></div>
 ${metrics.map(m=>{const v=m[1](c),mx=Math.max(...sel.map(x=>m[1](x)||0));return `<div style="margin-top:11px"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--mut)">${m[0]}</span><b>${fmt(v)}${v!=null&&mx?" · "+Math.round(v/mx*100)+"٪":""}${v!=null&&mx&&v<mx?` <span class="neg">(${fmt(v-mx)})</span>`:v!=null&&mx?" 👑":""}</b></div><div class="bar"><i style="width:${v!=null&&mx?Math.max(2,v/mx*100):0}%"></i></div></div>`}).join("")}
-<button class="btn ghost" style="margin-top:13px" onclick="shareImage('${c.id}')">صورة إحصائيات</button></div>`).join("")}</div></div>`}
+<button class="btn ghost" style="margin-top:13px" onclick="shareImage('${c.id}')">صورة إحصائيات</button></div>`).join("")}</div>
+${sel.length>1?`<div class="panel"><p class="phead2">📈 نمو المشاهدات منذ أول قراءة (٪)</p><canvas class="chart" id="cmpChart" role="img" aria-label="رسم مقارنة نمو المشاهدات"></canvas><div class="legend">${sel.map((c,i)=>`<span><span class="dot" style="background:${CMP_COLORS[i%4]}"></span>${esc(c.name)}</span>`).join("")}</div><p class="shortnote">من قراءات رسمية محفوظة، كل قناة نسبةً لأول قراءة لها.</p></div>`:""}</div>`}
 function viewRecords(){const top=f=>sorted(CH,f)[0];
 const rec=(ic,t,c,v)=>c?`<div class="rec"><span class="ic">${ic}</span><div><b>${t}</b><span>${esc(c.name)}</span></div><span class="val">${v}</span></div>`:"";
 const race=creators.filter(c=>c.subs&&c.subs<1e6).sort((a,b)=>b.subs-a.subs).slice(0,5);
@@ -671,6 +748,7 @@ return `<div class="fade"><h2 class="sec">📈 الإحصائيات التاري
 <div class="trendgrid">${win(7,"7 أيام")}${win(30,"30 يوماً")}</div>
 <div class="trendgrid" style="margin-top:12px">${win(90,"90 يوماً")}
 <div><h3>🗄️ منذ بدء الرصد</h3>${table(sorted(CH,c=>gainSubs(c,null)).filter(c=>gainSubs(c,null)>0).slice(0,5),[["مشتركون",c=>`<span class="pos">${sgn(gainSubs(c,null))}</span>`],["النسبة",c=>pctFmt(gainPct(c,null))],["مشاهدات مكتسبة",c=>sgn(gainViews(c,null))]])}</div></div>
+<h2 class="sec">🗄️ أرشيف الكلانات</h2>${clanArchiveCards()}
 <div class="quicklinks"><a href="#rankings">🏆 الترتيب</a><a href="#home">📊 آخر تحديث</a><a href="#status">🗄️ البيانات</a></div>
 </div>`}
 function viewStatus(){const withSeries=CH.filter(c=>seriesOf(c).length>=2).length;
@@ -728,12 +806,14 @@ const views={home:viewHome,rankings:viewRankings,clans:viewClans,creators:viewCr
 let cur=page,html;
 if(page==="channel"){html=viewChannel(arg);cur=byId(arg)?.type==="كلان"?"clans":"creators"}
 else if(page==="clan"){html=viewClan(arg);cur="clans"}
+else if(page==="archive"){html=viewArchive(arg);cur="history"}
 else{if(page==="compare"&&arg){const ids=arg.split(",").filter(id=>byId(id)).slice(0,4);if(ids.length)cmpIds=ids}
 html=(views[page]||viewHome)()}
 renderNav(cur);$("app").innerHTML=html;bindSearch();
-if(page==="channel"||page==="clan")drawSeries(byId(arg));
+if(page==="channel"||page==="clan"||page==="archive")drawSeries(byId(arg));
+if(page==="compare")drawCompareChart();
 if(!keepFocus)window.scrollTo({top:0});
-const named=(page==="channel"||page==="clan")?byId(arg):null;
+const named=(page==="channel"||page==="clan"||page==="archive")?byId(arg):null;
 document.title=(named?named.name:({privacy:"سياسة الخصوصية",terms:"شروط الاستخدام"}[page]||NAV.find(n=>n[0]===cur)?.[1]||"الرئيسية"))+" | Arab YouTube Stats — إحصائيات الكلانات";
 const md=document.querySelector('meta[name="description"]');
 if(md)md.content=named?("إحصائيات "+named.name+" الرسمية على يوتيوب: "+fmt(named.subs)+" مشترك و"+fmt(named.views)+" مشاهدة، مع النمو الفعلي والمقارنات في Arab YouTube Stats.")
