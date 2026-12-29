@@ -390,19 +390,35 @@ td.num{font-size:11.5px;overflow-wrap:normal}
 .chan img{width:26px;height:26px}
 table.sbtable .chan img{width:24px;height:24px}
 .chan small{font-size:10px}
-.ytlink{padding:3px 5px;font-size:10.5px;white-space:normal;text-align:center}
+.ytlink{padding:3px 4px;font-size:10.5px;white-space:normal;text-align:center;max-width:100%;box-sizing:border-box;overflow-wrap:break-word}
 th:nth-child(1){width:8%}
 th:nth-child(2){width:32%}
 .vsmembers th:nth-child(1){width:30%}
 table.archtable th:nth-child(1){width:27%}
 table.archtable th:nth-child(2){width:auto}
 .vsmembers th:nth-child(2){width:auto}
-table.sbtable th:nth-child(1){width:7%}
-table.sbtable th:nth-child(2){width:26%}
-table.sbtable th:nth-child(3){width:15%}
-table.sbtable th:nth-child(4){width:15%}
-table.sbtable th:nth-child(5){width:16%}
+/* عمود يوتيوب كان يأخذ بقية العرض فقط (10%، وتتقاسمها
+   الإحصائية الإضافية عند وجودها فيصير 5%) فانقص جزئياً.
+   الآن نسب صريحة لكل عمود مجموعها 100% في الحالتين. */
+table.sbtable th:nth-child(1){width:6%}
+table.sbtable th:nth-child(2){width:23%}
+table.sbtable th:nth-child(3){width:13%}
+table.sbtable th:nth-child(4){width:14%}
+table.sbtable th:nth-child(5){width:15%}
 table.sbtable th:nth-child(6){width:11%}
+table.sbtable th:nth-child(7){width:18%}
+table.sbtable.sbx th:nth-child(2){width:20%}
+table.sbtable.sbx th:nth-child(3){width:11%}
+table.sbtable.sbx th:nth-child(4){width:13%}
+table.sbtable.sbx th:nth-child(5){width:14%}
+table.sbtable.sbx th:nth-child(6){width:10%}
+table.sbtable.sbx th:nth-child(7){width:12%}
+table.sbtable.sbx th:nth-child(8){width:14%}
+@media(max-width:400px){
+table.sbtable th,table.sbtable td{padding-inline:3px}
+table.sbtable .ytlink{padding:3px 2px;font-size:10px}
+table.sbtable .chan img{width:22px;height:22px}
+}
 }
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
@@ -687,7 +703,7 @@ const RANKTABS=[["subs","الأعلى مشتركين",c=>c.subs],["views","ال�
 function clanNameOf(c){if(c.type==="كلان")return"—";const k=clanOf(c);return k?k.name:"مستقل"}
 function sbTable(rows,tab){const extra=!["subs","views","videos"].includes(rankTab);
 const metric=c=>{const v=tab[2](c);if(v==null)return"غير متوفر";if(rankTab==="gainpct")return pctFmt(v);if(["gain","vgain","gain30"].includes(rankTab))return`<span class="${v>=0?"pos":"neg"}">${sgn(v)}</span>`;return fmt(v)};
-return `<div class="tblwrap sb"><table class="sbtable"><thead><tr><th>#</th><th>القناة</th><th>الكلان</th><th>المشتركون</th><th>المشاهدات</th><th>الفيديوهات</th>${extra?`<th>${tab[1]}</th>`:""}<th>يوتيوب</th></tr></thead><tbody>${rows.map((c,i)=>{const k=c.type==="كلان"?null:clanOf(c);
+return `<div class="tblwrap sb"><table class="sbtable${extra?" sbx":""}"><thead><tr><th>#</th><th>القناة</th><th>الكلان</th><th>المشتركون</th><th>المشاهدات</th><th>الفيديوهات</th>${extra?`<th>${tab[1]}</th>`:""}<th>يوتيوب</th></tr></thead><tbody>${rows.map((c,i)=>{const k=c.type==="كلان"?null:clanOf(c);
 return `<tr class="${rankDir>0&&i<3?"top"+(i+1):""}"><td class="rank"><span class="medal">${medal(i)}</span></td>
 <td><a class="chan" href="#${c.type==="كلان"?"clan":"channel"}=${c.id}">${av(c)?`<img src="${av(c)}" alt="${esc(c.name)}" loading="lazy">`:""}<span>${esc(c.name)}<small>${c.handle?"@"+esc(c.handle):esc(c.type)}</small></span></a></td>
 <td>${c.type==="كلان"?"—":k?`<a href="#clan=${k.id}">${esc(k.name)}</a>`:`<a href="#independent">مستقل</a>`}</td>
