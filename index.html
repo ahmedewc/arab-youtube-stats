@@ -372,6 +372,38 @@ h1,h2,h3,p,li,.kpi b,.vsval,.vscard h3,.seccard b,.pod b{overflow-wrap:break-wor
 .podium{grid-template-columns:repeat(3,minmax(0,1fr))}
 .vsstats b{font-size:15px}
 .controls .minf{flex-basis:100px}}
+
+/* إصلاح جداول الجوال 2026-12-30: تناسب الشاشة كاملة بلا قص.
+   السبب: th,td بـwhite-space:nowrap وحشوة كبيرة، فتجاوز محتوى
+   الأعمدة عرض الجوال وبقي الجزء الأيسر مخفياً خلف تمرير أفقي
+   لا ينتبه له المستخدم في RTL، فظهرت الأرقام مقصوصة. */
+@media(max-width:640px){
+.tblwrap,.tblwrap.sb{overflow-x:hidden}
+table,table.sbtable{min-width:0;width:100%;table-layout:fixed;font-size:12px}
+table.sbtable{font-size:11px}
+th,td{padding:8px 4px;white-space:normal;overflow-wrap:break-word}
+th{font-size:11px}
+td.num{font-size:11.5px;overflow-wrap:normal}
+.rank{width:24px}
+.medal{font-size:14px}
+.chan{gap:6px}
+.chan img{width:26px;height:26px}
+table.sbtable .chan img{width:24px;height:24px}
+.chan small{font-size:10px}
+.ytlink{padding:3px 5px;font-size:10.5px;white-space:normal;text-align:center}
+th:nth-child(1){width:8%}
+th:nth-child(2){width:32%}
+.vsmembers th:nth-child(1){width:30%}
+table.archtable th:nth-child(1){width:27%}
+table.archtable th:nth-child(2){width:auto}
+.vsmembers th:nth-child(2){width:auto}
+table.sbtable th:nth-child(1){width:7%}
+table.sbtable th:nth-child(2){width:26%}
+table.sbtable th:nth-child(3){width:15%}
+table.sbtable th:nth-child(4){width:15%}
+table.sbtable th:nth-child(5){width:16%}
+table.sbtable th:nth-child(6){width:11%}
+}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
 </head>
@@ -736,7 +768,7 @@ function tilesHTML(items){return `<div class="tiles">${items.map(t=>t.href?`<a c
 function archiveRows(c){const s=seriesOf(c);if(!s.length)return `<div class="empty">لا قراءات محفوظة بعد.</div>`;
 const rows=[...s].reverse().map((r,i,arr)=>{const prev=arr[i+1];const dv=prev?r.views-prev.views:null;const ds=prev?r.subs-prev.subs:null;
 return `<tr><td class="num">${r.t.slice(0,10)}</td><td class="num">${full(r.subs)}${ds?` <span class="${ds>=0?"pos":"neg"}">(${sgn(ds)})</span>`:""}</td><td class="num">${full(r.views)}${dv!=null?` <span class="${dv>=0?"pos":"neg"}">(${sgn(dv)})</span>`:""}</td><td class="num">${full(r.videos)}</td></tr>`}).join("");
-return `<div class="tblwrap"><table><thead><tr><th>التاريخ</th><th>المشتركون (مقرب)</th><th>المشاهدات</th><th>الفيديوهات</th></tr></thead><tbody>${rows}</tbody></table></div>
+return `<div class="tblwrap"><table class="archtable"><thead><tr><th>التاريخ</th><th>المشتركون (مقرب)</th><th>المشاهدات</th><th>الفيديوهات</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="shortnote">${s.length} قراءة رسمية محفوظة · ${s[0].t.slice(0,10)} ← ${s[s.length-1].t.slice(0,10)} · YouTube Data API v3. التغيّر بين كل قراءة والتي قبلها.</p>`}
 function viewArchive(id){const c=byId(id);if(!c)return `<div class="empty">القناة غير موجودة في قاعدة الموقع</div>`;
 const s=seriesOf(c);const g=growthIn(c,null,"views"),gs=growthIn(c,null,"subs");
