@@ -416,8 +416,8 @@ const favBtn=c=>`<button class="favbtn ${isFav(c.id)?"on":""}" title="المفض
 const chanCell=c=>`<a class="chan" href="#${c.type==="كلان"?"clan":"channel"}=${c.id}">${av(c)?`<img src="${av(c)}" alt="" loading="lazy">`:""}<span>${esc(c.name)}<small>${esc(c.type)}</small></span></a>`;
 const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
 function table(rows,cols,off=0){return `<div class="tblwrap"><table><thead><tr><th>#</th><th>القناة</th>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map((c,i)=>`<tr><td class="rank"><span class="medal">${medal(i+off)}</span></td><td>${chanCell(c)}</td>${cols.map(col=>`<td class="num">${col[1](c)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length+2}" style="text-align:center;color:var(--mut)">لا توجد بيانات متوفرة لهذا التصنيف بعد</td></tr>`}</tbody></table></div>`}
-const moreBox=inner=>`<details class="morebox"><summary>عرض المزيد ▾</summary>${inner}</details>`;
-function tableMore(rows,cols,show=5){return table(rows.slice(0,show),cols)+(rows.length>show?moreBox(table(rows.slice(show),cols,show)):"")}
+const moreBox=inner=>inner;
+function tableMore(rows,cols){return table(rows,cols)}
 function badges(c){const b=[];const m=[[1e7,"10 ملايين مشترك"],[5e6,"5 ملايين مشترك"],[1e6,"مليون مشترك"],[1e5,"100 ألف مشترك"]];
 for(const[t,l]of m)if(c.subs>=t){b.push("🏆 "+l);break}
 if(c.views>=1e9)b.push("👀 مليار مشاهدة");else if(c.views>=5e8)b.push("👀 500 مليون مشاهدة");
@@ -571,7 +571,7 @@ return `<div class="fade"><h2 class="sec">🎬 الصناع <span class="badge">
 <div class="controls"><input placeholder="ابحث عن صانع…" value="${esc(creatorQ)}" oninput="creatorQ=this.value;route(true)">
 <select onchange="creatorClan=this.value;route()"><option value="all">كل الكلانات</option><option value="independent" ${creatorClan==="independent"?"selected":""}>مستقلون (بدون كلان) (${independents.length})</option>${clans.map(k=>`<option value="${k.id}" ${creatorClan===k.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select>
 <select onchange="creatorSort=this.value;route()"><option value="subs" ${creatorSort==="subs"?"selected":""}>حسب المشتركين</option><option value="views" ${creatorSort==="views"?"selected":""}>حسب المشاهدات</option><option value="avg" ${creatorSort==="avg"?"selected":""}>حسب المتوسط</option></select></div>
-<div class="grid">${rows.slice(0,24).map(card).join("")||`<div class="empty">لا نتائج مطابقة</div>`}</div>${rows.length>24?moreBox(`<div class="grid">${rows.slice(24).map(card).join("")}</div>`):""}</div>`}
+<div class="grid">${rows.map(card).join("")||`<div class="empty">لا نتائج مطابقة</div>`}</div></div>`}
 function viewIndependent(){const rows=sorted(independents,c=>c.subs);
 return `<div class="fade"><h2 class="sec">🧭 مستقلون (بدون كلان)</h2>
 <div class="chips"><span class="badge">🧭 ${rows.length} صانعاً بدون كلان</span></div>
