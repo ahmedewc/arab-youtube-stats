@@ -301,6 +301,77 @@ html[data-theme=light] .vsstats div{background:rgba(255,255,255,.55)}
 .vsmembers table{font-size:13.5px}.vsmembers td.num{white-space:nowrap}
 @media(max-width:900px){.vsmembersgrid{grid-template-columns:1fr}}
 @media(max-width:760px){.vsselectors{grid-template-columns:1fr}.vsbadge{text-align:center;font-size:24px}.vscards{grid-template-columns:1fr}.vsmid{font-size:32px;padding:2px}.vscard{padding:16px}.vscard .team img{width:64px;height:64px}.vscard h3{font-size:21px}.vsstats b{font-size:17px}.vsrow{grid-template-columns:1fr 1fr;gap:8px}.vsrow .lab{grid-column:1/-1;order:-1}.vsval{font-size:17px}.vsresult .score{margin-inline-start:0}}
+
+/* إصلاح تجاوب الجوال 2026-12-30: منع الإزاحة الأفقية في كل الصفحات.
+   السبب: جداول عريضة داخل شبكات (trendgrid بالرئيسية والتاريخية،
+   vsmembersgrid بالمقارنة) كانت تفرض عرضها الأدنى على مسار الشبكة
+   فتوسّع الصفحة كلها وتزيح المحتوى يميناً في RTL. */
+html,body{overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+body{width:100%}
+.wrap,.topin{width:100%}
+img,canvas,iframe,video{max-width:100%}
+canvas.chart{display:block}
+input,select,button,textarea{max-width:100%}
+/* الجداول وحدها تمرر أفقياً داخل حاويتها */
+.tblwrap{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* مسارات الشبكات لا تتوسع بعرض المحتوى الأدنى */
+.trendgrid,.vsmembersgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sections{grid-template-columns:repeat(3,minmax(0,1fr))}
+.clanrow{grid-template-columns:repeat(6,minmax(0,1fr))}
+.podium{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.vsselectors,.vscards{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.vsstats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vsrow{grid-template-columns:minmax(0,1fr) minmax(150px,1.2fr) minmax(0,1fr)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+.archgrid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.vs{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.card .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+/* أبناء الشبكات والمرونة ينكمشون بدل دفع الصفحة */
+.trendgrid>*,.vsmembersgrid>*,.kpis>*,.sections>*,.clanrow>*,.podium>*,
+.tiles>*,.grid>*,.archgrid>*,.vs>*,.vsselectors>*,.vscards>*,.vsstats>*,
+.vsrow>*,.card .stats>*,.topin>*,.controls>*,.tabs>*,.chips>*,
+.vsactions>*,.quicklinks>*,.sumstrip>*,.statstrip>*,.legend>*,.winner>*,
+.vsresult>*,.phead>*,.card .hd>*,.chan>*,.rec>*,.sechead>*,
+.panel>.phead2>*,.vscard .team>*,.archcard .hd>*{min-width:0}
+nav.main{max-width:100%}
+.logo{min-width:0}
+.controls input{flex:1 1 170px;min-width:0}
+.controls select{flex:1 1 140px;min-width:0}
+.controls .minf{flex:1 1 120px;min-width:0}
+.vsactions .btn{flex:1 1 150px;min-width:0}
+.quicklinks a{flex:1 1 140px;min-width:0}
+.panel>.phead2{flex-wrap:wrap}
+.badge{white-space:normal;text-align:center}
+.rec{flex-wrap:wrap}
+.rec .val{white-space:normal}
+.chan span{min-width:0}
+h1,h2,h3,p,li,.kpi b,.vsval,.vscard h3,.seccard b,.pod b{overflow-wrap:break-word}
+.adwrap{width:100%}
+.adslot{max-width:100%}
+@media(max-width:900px){.vsmembersgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+.sections{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.clanrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+.trendgrid{grid-template-columns:minmax(0,1fr)}
+.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.kpis.six{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.vsselectors{grid-template-columns:minmax(0,1fr)}
+.vscards{grid-template-columns:minmax(0,1fr)}
+.vsrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:640px){
+.wrap{padding-inline:12px}
+.topin{padding-inline:12px}
+.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sections{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.clanrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+.podium{grid-template-columns:repeat(3,minmax(0,1fr))}
+.vsstats b{font-size:15px}
+.controls .minf{flex-basis:100px}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
 </head>
