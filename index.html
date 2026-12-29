@@ -295,6 +295,11 @@ html[data-theme=light] .vsstats div{background:rgba(255,255,255,.55)}
 .vsresult{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 17%,var(--card)),color-mix(in srgb,#8b5cf6 15%,var(--card)));border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));border-radius:18px;padding:17px;margin:16px 0}
 .vsresult .cup{font-size:38px}.vsresult b{font-size:19px}.vsresult .score{margin-inline-start:auto;font-size:24px;font-weight:900;white-space:nowrap}
 .vsactions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.vsactions .btn{flex:1;min-width:160px;text-align:center}
+.vsofficial{margin-top:12px;color:var(--mut);font-size:13px;text-align:center}
+.vsmembersgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;align-items:start}
+.vsmembers{padding:14px 16px}.vsmembers.gold{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}.vsmembers.purple{border-color:#8b5cf6}
+.vsmembers table{font-size:13.5px}.vsmembers td.num{white-space:nowrap}
+@media(max-width:900px){.vsmembersgrid{grid-template-columns:1fr}}
 @media(max-width:760px){.vsselectors{grid-template-columns:1fr}.vsbadge{text-align:center;font-size:24px}.vscards{grid-template-columns:1fr}.vsmid{font-size:32px;padding:2px}.vscard{padding:16px}.vscard .team img{width:64px;height:64px}.vscard h3{font-size:21px}.vsstats b{font-size:17px}.vsrow{grid-template-columns:1fr 1fr;gap:8px}.vsrow .lab{grid-column:1/-1;order:-1}.vsval{font-size:17px}.vsresult .score{margin-inline-start:0}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8022796641428652" crossorigin="anonymous"></script>
@@ -689,25 +694,58 @@ function compareFavorites(){const ids=favs.map(clanIdFor).filter(Boolean);cmpIds
 function setCompare(i,id){const next=[...cmpIds];const other=next[1-i];if(id===other)next[1-i]=next[i];next[i]=id;cmpIds=normalizeCompare(next);location.hash="compare="+cmpIds.join(",");route()}
 function newCompare(){cmpIds=["powr","falcons"];location.hash="compare=powr,falcons";route()}
 function setCmpMetric(m){cmpMetric=m;route(true)}
-function cmpGrowth(c,field){return growthIn(c,30,field)}
-function cmpPeriodText(a,b){const ga=cmpGrowth(a,"views"),gb=cmpGrowth(b,"views");const spans=[ga?.spanDays,gb?.spanDays].filter(v=>v!=null);const span=spans.length?Math.min(...spans):0;
-return span>=30?"آخر 30 يوماً":`آخر ${span} ${span===1?"يوم":"أيام"} من القراءات المحفوظة (الشهر لم يكتمل بعد)`}
-function cmpMetrics(a,b){const gvA=cmpGrowth(a,"views"),gvB=cmpGrowth(b,"views"),gsA=cmpGrowth(a,"subs"),gsB=cmpGrowth(b,"subs");
+function clanMembersUnique(k){const seen=new Set(),out=[];for(const c of members(k)){const key=String(c.handle||c.id).toLowerCase();if(c.id===k.id||seen.has(key))continue;seen.add(key);out.push(c)}return out}
+function clanAgg(k){const ms=clanMembersUnique(k);
+const sum=f=>{const v=ms.filter(c=>c[f]!=null);return{total:v.length?v.reduce((t,c)=>t+c[f],0):null,count:v.length,missing:ms.filter(c=>c[f]==null)}};
+const subs=sum("subs"),views=sum("views"),videos=sum("videos");
+return{clan:k,members:ms,creators:ms.length,official:1,subs,views,videos,
+avgSubs:subs.count?Math.round(subs.total/subs.count):null,
+avgViews:views.count?Math.round(views.total/views.count):null}}
+let aggCache=null;function allClanAgg(){if(!aggCache)aggCache=clans.map(clanAgg);return aggCache}
+function aggRank(agg){const s=allClanAgg().filter(x=>x.subs.total!=null).sort((x,y)=>y.subs.total-x.subs.total);const i=s.findIndex(x=>x.clan.id===agg.clan.id);return i<0?null:i+1}
+function clanGrowth(agg,field){let gain=0,base=0,count=0;const missing=[],spans=[],froms=[],tos=[];
+for(const c of agg.members){const sr=(SERIES[c.id]||[]).filter(r=>r[field]!=null);if(sr.length<2){missing.push(c);continue}
+const last=sr[sr.length-1],cut=new Date(last.t).getTime()-30*864e5;
+const within=sr.filter(r=>new Date(r.t).getTime()>=cut);
+const first=within.length>=2?within[0]:(new Date(sr[0].t).getTime()<cut?sr[sr.length-2]:sr[0]);
+if(first===last||!first[field]){missing.push(c);continue}
+gain+=last[field]-first[field];base+=first[field];count++;
+spans.push(Math.round((new Date(last.t).getTime()-new Date(first.t).getTime())/864e5));froms.push(first.t);tos.push(last.t)}
+if(!count||!base)return null;
+return{abs:gain,pct:gain/base*100,count,missing,spanDays:Math.min(...spans),from:froms.sort()[0],to:tos.sort()[tos.length-1]}}
+function cmpPeriodText(A,B){const ga=clanGrowth(A,"views"),gb=clanGrowth(B,"views");const gs=[ga,gb].filter(Boolean);if(!gs.length)return"لا قراءات نمو متوفرة بعد";
+const span=Math.min(...gs.map(g=>g.spanDays));
+if(span>=30)return"آخر 30 يوماً";
+const from=gs.map(g=>g.from).sort()[0].slice(0,10),to=gs.map(g=>g.to).sort().slice(-1)[0].slice(0,10);
+return`من ${from} إلى ${to} (الشهر لم يكتمل بعد)`}
+function cmpMetrics(a,b){const A=clanAgg(a),B=clanAgg(b);
+const gvA=clanGrowth(A,"views"),gvB=clanGrowth(B,"views"),gsA=clanGrowth(A,"subs"),gsB=clanGrowth(B,"subs");
+const per=cmpPeriodText(A,B);
 return[
-{label:"إجمالي المشتركين",sub:"رسمي من يوتيوب · مقرب",a:a.subs,b:b.subs,fmt:fmt},
-{label:"إجمالي المشاهدات",sub:"رسمي من يوتيوب",a:a.views,b:b.views,fmt:fmt},
-{label:"ترتيب الكلان",sub:"بين الكلانات بالمشتركين",a:rankOf(a,clans,c=>c.subs),b:rankOf(b,clans,c=>c.subs),fmt:v=>"#"+v,lower:true},
-{label:"الفيديوهات",sub:"رسمي من يوتيوب",a:a.videos,b:b.videos,fmt:fmt},
-{label:"متوسط المشاهدات للفيديو",sub:"المشاهدات ÷ الفيديوهات",a:avg(a),b:avg(b),fmt:fmt},
-{label:"معدل نمو المشاهدات",sub:cmpPeriodText(a,b),a:gvA?.pct,b:gvB?.pct,fmt:pctFmt,extraA:gvA?sgn(gvA.abs)+" مشاهدة":"",extraB:gvB?sgn(gvB.abs)+" مشاهدة":""},
-{label:"معدل نمو المشتركين",sub:cmpPeriodText(a,b)+" · الرقم المعلن مقرب",a:gsA?.pct,b:gsB?.pct,fmt:pctFmt,extraA:gsA?sgnFull(gsA.abs)+" مشترك":"",extraB:gsB?sgnFull(gsB.abs)+" مشترك":""}
+{label:"مجموع مشتركي الأعضاء",sub:`${A.subs.count} مقابل ${B.subs.count} قناة محسوبة · مقرب من يوتيوب`,a:A.subs.total,b:B.subs.total,fmt:fmt,extraA:A.subs.total!=null?full(A.subs.total):"",extraB:B.subs.total!=null?full(B.subs.total):""},
+{label:"مجموع مشاهدات الأعضاء",sub:`${A.views.count} مقابل ${B.views.count} قناة محسوبة · رسمي من يوتيوب`,a:A.views.total,b:B.views.total,fmt:fmt,extraA:A.views.total!=null?full(A.views.total):"",extraB:B.views.total!=null?full(B.views.total):""},
+{label:"عدد صناع المحتوى",sub:"قنوات أعضاء مسجلة للكلان",a:A.creators,b:B.creators,fmt:v=>v==null?"غير متوفر":String(v)},
+{label:"متوسط المشتركين لكل صانع",sub:"المجموع ÷ القنوات المحسوبة",a:A.avgSubs,b:B.avgSubs,fmt:fmt},
+{label:"متوسط المشاهدات لكل صانع",sub:"المجموع ÷ القنوات المحسوبة",a:A.avgViews,b:B.avgViews,fmt:fmt},
+{label:"ترتيب الكلان",sub:"بمجموع مشتركي الأعضاء بين الكلانات",a:aggRank(A),b:aggRank(B),fmt:v=>v?"#"+v:"غير متوفر",lower:true},
+{label:"نمو مشاهدات الأعضاء",sub:per,a:gvA?.pct,b:gvB?.pct,fmt:pctFmt,extraA:gvA?sgn(gvA.abs)+" مشاهدة · "+gvA.count+" قناة":"",extraB:gvB?sgn(gvB.abs)+" مشاهدة · "+gvB.count+" قناة":""},
+{label:"نمو مشتركي الأعضاء",sub:per+" · الرقم المعلن مقرب",a:gsA?.pct,b:gsB?.pct,fmt:pctFmt,extraA:gsA?sgnFull(gsA.abs)+" مشترك · "+gsA.count+" قناة":"",extraB:gsB?sgnFull(gsB.abs)+" مشترك · "+gsB.count+" قناة":""}
 ]}
 function cmpWinner(m){if(m.a==null||m.b==null||m.a===m.b)return -1;return m.lower?(m.a<m.b?0:1):(m.a>m.b?0:1)}
+function clanAggSeries(agg,field){const ms=agg.members.filter(c=>(SERIES[c.id]||[]).some(r=>r[field]!=null));
+if(!ms.length)return null;
+const start=Math.max(...ms.map(c=>new Date(SERIES[c.id].find(r=>r[field]!=null).t).getTime()));
+const times=[...new Set(ms.flatMap(c=>SERIES[c.id].filter(r=>r[field]!=null).map(r=>r.t)))].filter(t=>new Date(t).getTime()>=start).sort();
+if(times.length<2)return null;
+const lastT=new Date(times[times.length-1]).getTime();
+const win=times.filter(t=>new Date(t).getTime()>=lastT-30*864e5);
+const use=win.length>=2?win:times;
+const totals=use.map(t=>ms.reduce((sum,c)=>{const rs=SERIES[c.id].filter(r=>r[field]!=null&&r.t<=t);return sum+(rs.length?rs[rs.length-1][field]:0)},0));
+if(totals.length<2||!totals[0])return null;
+return{pts:totals.map(v=>(v/totals[0]-1)*100),t0:use[0],t1:use[use.length-1],count:ms.length}}
 function drawCompareChart(){const cv=$("cmpChart");if(!cv)return;const sel=normalizeCompare(cmpIds).map(byId);cmpIds=sel.map(c=>c.id);
 const x=cv.getContext("2d");if(!x)return;const W=cv.width=cv.offsetWidth*2,H=cv.height=400;
-const lines=sel.map((c,i)=>{const s=(SERIES[c.id]||[]).filter(r=>r[cmpMetric]!=null);if(s.length<2||!s[0][cmpMetric])return null;
-const cutoff=new Date(s[s.length-1].t).getTime()-30*864e5;const within=s.filter(r=>new Date(r.t).getTime()>=cutoff);const pts=(within.length>=2?within:s);
-return{color:CMP_COLORS[i],pts:pts.map(r=>(r[cmpMetric]/pts[0][cmpMetric]-1)*100),t0:pts[0].t,t1:pts[pts.length-1].t}}).filter(Boolean);
+const lines=sel.map((c,i)=>{const g=clanAggSeries(clanAgg(c),cmpMetric);return g?{color:CMP_COLORS[i],...g}:null}).filter(Boolean);
 if(!lines.length)return;const all=lines.flatMap(l=>l.pts);const mn=Math.min(0,...all),mx=Math.max(...all);const pad=(mx-mn)*.15||.01;
 const px=(i,n)=>80+i*(W-130)/Math.max(1,n-1),py=v=>H-74-((v-mn+pad)/((mx-mn)+2*pad))*(H-140);
 x.strokeStyle="rgba(147,163,189,.35)";x.lineWidth=2;[mn,mx].forEach(v=>{x.beginPath();x.moveTo(80,py(v));x.lineTo(W-50,py(v));x.stroke()});
@@ -716,27 +754,36 @@ x.fillText(mx.toFixed(2)+"٪",6,py(mx)+8);x.fillText(mn.toFixed(2)+"٪",6,py(mn)
 x.textAlign="center";x.fillText(lines[0].t0.slice(0,10),px(0,2)+34,H-26);x.fillText(lines[0].t1.slice(0,10),W-84,H-26);
 lines.forEach(l=>{x.strokeStyle=l.color;x.lineWidth=5;x.beginPath();l.pts.forEach((v,i)=>{i?x.lineTo(px(i,l.pts.length),py(v)):x.moveTo(px(i,l.pts.length),py(v))});x.stroke();
 x.fillStyle=l.color;l.pts.forEach((v,i)=>{x.beginPath();x.arc(px(i,l.pts.length),py(v),6,0,7);x.fill()})})}
-function viewCompare(){cmpIds=normalizeCompare(cmpIds);const[a,b]=cmpIds.map(byId);const metrics=cmpMetrics(a,b);
+function viewCompare(){cmpIds=normalizeCompare(cmpIds);const[a,b]=cmpIds.map(byId);const A=clanAgg(a),B=clanAgg(b);const metrics=cmpMetrics(a,b);
 const score=[0,0];metrics.forEach(m=>{const w=cmpWinner(m);if(w>=0)score[w]++});
 const champion=score[0]===score[1]?null:(score[0]>score[1]?a:b);
 const selector=(c,i,cls,label)=>`<label class="${cls}">${label}<select aria-label="${label}" onchange="setCompare(${i},this.value)">${sorted(clans,k=>k.subs).map(k=>`<option value="${k.id}" ${c.id===k.id?"selected":""}>${esc(k.name)}</option>`).join("")}</select></label>`;
-const card=(c,cls)=>`<article class="vscard ${cls}"><div class="team">${av(c)?`<img src="${av(c)}" alt="شعار ${esc(c.name)}">`:""}<div><h3>${esc(c.name)}</h3><small>كلان · ترتيبه #${rankOf(c,clans,x=>x.subs)} بين الكلانات${c.joined?" · تأسس "+esc(c.joined.slice(0,4)):""}</small></div></div>
-<div class="vsstats"><div><b>${fmt(c.subs)}</b><span>المشتركون</span></div><div><b>${fmt(c.views)}</b><span>المشاهدات</span></div><div><b>#${rankOf(c,clans,x=>x.subs)}</b><span>الترتيب العام</span></div></div></article>`;
+const card=(agg,cls)=>{const c=agg.clan;return `<article class="vscard ${cls}"><div class="team">${av(c)?`<img src="${av(c)}" alt="شعار ${esc(c.name)}">`:""}<div><h3>${esc(c.name)}</h3><small>كلان · ترتيبه ${aggRank(agg)?"#"+aggRank(agg):"—"} بمجموع مشتركي الأعضاء${c.joined?" · تأسس "+esc(c.joined.slice(0,4)):""}</small></div></div>
+<div class="vsstats"><div><b>${fmt(agg.subs.total)}</b><span>مجموع مشتركي الأعضاء</span></div><div><b>${fmt(agg.views.total)}</b><span>مجموع مشاهدات الأعضاء</span></div><div><b>${agg.creators}</b><span>صانع محتوى</span></div></div>
+<p class="vsofficial">القنوات الرسمية: ${agg.official} · قناة الكلان الرسمية (${fmt(c.subs)} مشترك · ${fmt(c.views)} مشاهدة) غير محسوبة في مجموع الأعضاء</p></article>`};
 const row=m=>{const w=cmpWinner(m);const mx=Math.max(Math.abs(m.a||0),Math.abs(m.b||0));
 const val=(v,extra,side)=>`<div class="vsval ${side===1?"purple second":""} ${w===side?"win":""}">${w===side?"👑 ":""}${m.fmt(v)}${extra?`<small>${esc(extra)}</small>`:""}<div class="vsbar"><i style="width:${v!=null&&mx?Math.max(2,Math.abs(v)/mx*100):0}%"></i></div></div>`;
 return `<div class="vsrow">${val(m.a,m.extraA,0)}<div class="lab">${m.label}<small>${m.sub}</small></div>${val(m.b,m.extraB,1)}</div>`};
-return `<div class="fade"><div class="vshead"><h2>⚖️ مقارنة بين فريقين</h2><p>كلان ضد كلان فقط · اكتشف الفروقات بالأرقام الرسمية</p></div>
+const memberPanel=(agg,cls)=>{const ms=[...agg.members].sort((x,y)=>(y.subs||0)-(x.subs||0));
+const miss=[...new Set([...agg.subs.missing,...agg.views.missing].map(c=>c.name))];
+return `<div class="panel vsmembers ${cls}"><p class="phead2">👥 أعضاء ${esc(agg.clan.name)} <span class="badge">${agg.creators} صانعاً · ${agg.subs.count} قناة محسوبة بالمشتركين · ${agg.views.count} بالمشاهدات</span></p>
+${ms.length?`<div class="tblwrap"><table><thead><tr><th>الصانع</th><th>المشتركون</th><th>المشاهدات</th><th>الفيديوهات</th><th>نمو المشاهدات</th></tr></thead><tbody>${ms.map(c=>{const g=growthIn(c,30,"views");return `<tr><td>${chanCell(c)}</td><td class="num">${c.subs==null?"غير متوفر":fmt(c.subs)}</td><td class="num">${c.views==null?"غير متوفر":fmt(c.views)}</td><td class="num">${c.videos==null?"غير متوفر":fmt(c.videos)}</td><td class="num">${g?pctFmt(g.pct)+`<small style="display:block;color:var(--mut)">${sgn(g.abs)}</small>`:"غير متوفر"}</td></tr>`}).join("")}</tbody></table></div>`
+:`<div class="empty">لا صناع مسجلين لهذا الكلان في قاعدة الموقع بعد، فلا مجموع أعضاء يُحسب له.</div>`}
+${miss.length?`<p class="shortnote">بيانات ناقصة ولم تُفترض أرقام لها: ${miss.map(esc).join("، ")}</p>`:""}
+${(()=>{const g=clanGrowth(agg,"views");return g&&g.missing.length?`<p class="shortnote">نمو المشاهدات غير محسوب لـ${g.missing.length} من الأعضاء (قراءات غير كافية أو بداية صفرية): ${g.missing.map(c=>esc(c.name)).join("، ")}</p>`:""})()}</div>`};
+return `<div class="fade"><div class="vshead"><h2>⚖️ مقارنة بين فريقين</h2><p>كلان ضد كلان فقط · المجاميع من قنوات صناع كل كلان بالأرقام الرسمية</p></div>
 <div class="vsactions"><button class="btn ghost" onclick="newCompare()">🔄 مقارنة جديدة</button><button class="btn ghost" onclick="shareCompare()">مشاركة الرابط 🔗</button><button class="btn" onclick="shareCompareImage()">مشاركة صورة المقارنة 🖼️</button></div>
 <div class="vsselectors">${selector(a,0,"goldsel","الكلان الأول")}<div class="vsbadge">VS</div>${selector(b,1,"purplesel","الكلان الثاني")}</div>
-<div class="vscards">${card(a,"gold")}<div class="vsmid">VS</div>${card(b,"purple")}</div>
-<div class="panel vsmetrics"><p class="phead2">📊 المتفوق في كل إحصائية <span class="badge">أرقام قناة الكلان فقط</span></p>${metrics.map(row).join("")}</div>
-<div class="panel"><p class="phead2">📈 رسم نمو الفريقين (٪)</p>
+<div class="vscards">${card(A,"gold")}<div class="vsmid">VS</div>${card(B,"purple")}</div>
+<div class="panel vsmetrics"><p class="phead2">📊 المتفوق في كل إحصائية <span class="badge">مجموع الأعضاء · القناة الرسمية غير محسوبة</span></p>${metrics.map(row).join("")}</div>
+<div class="vsmembersgrid">${memberPanel(A,"gold")}${memberPanel(B,"purple")}</div>
+<div class="panel"><p class="phead2">📈 رسم نمو مجموع الأعضاء (٪)</p>
 <div class="charttabs tabs">${[["views","المشاهدات"],["subs","المشتركون"]].map(m=>`<button class="${cmpMetric===m[0]?"on":""}" onclick="setCmpMetric('${m[0]}')">${m[1]}</button>`).join("")}</div>
-<canvas class="chart" id="cmpChart" role="img" aria-label="رسم مقارنة نمو ${esc(a.name)} و${esc(b.name)}"></canvas>
+<canvas class="chart" id="cmpChart" role="img" aria-label="رسم مقارنة نمو أعضاء ${esc(a.name)} و${esc(b.name)}"></canvas>
 <div class="legend"><span><span class="dot" style="background:${CMP_COLORS[0]}"></span>${esc(a.name)}</span><span><span class="dot" style="background:${CMP_COLORS[1]}"></span>${esc(b.name)}</span></div>
-<p class="shortnote">النمو من قراءات رسمية محفوظة، ${cmpPeriodText(a,b)}. المشتركون مقربون من يوتيوب.</p></div>
-<div class="vsresult"><span class="cup">🏆</span><div><b>${champion?"النتيجة: يتفوق "+esc(champion.name):"النتيجة: تعادل"}</b><div>${champion?esc(champion.name)+" متفوق في "+Math.max(...score)+" من "+metrics.length+" إحصائيات.":"الفريقان متعادلان في عدد الإحصائيات المتفوق فيها كل منهما."}</div></div><span class="score">${score[0]} — ${score[1]}</span></div>
-<p class="shortnote">أرقام كل كلان من قناته الرسمية وحدها، دون جمع أرقام الأعضاء · آخر تحديث ${upd}</p></div>`}
+<p class="shortnote">النمو من قراءات رسمية محفوظة لقنوات الأعضاء، ${cmpPeriodText(A,B)}. المشتركون مقربون من يوتيوب.</p></div>
+<div class="vsresult"><span class="cup">🏆</span><div><b>${champion?"النتيجة: يتفوق "+esc(champion.name):"النتيجة: تعادل"}</b><div>${champion?esc(champion.name)+" متفوق في "+Math.max(...score)+" من "+metrics.length+" إحصائيات شاملة لأعضائه.":"الفريقان متعادلان في عدد الإحصائيات المتفوق فيها كل منهما."}</div></div><span class="score">${score[0]} — ${score[1]}</span></div>
+<p class="shortnote">الحساب يشمل قنوات الأعضاء المسجلة فقط دون تكرار، وقناة الكلان الرسمية لا تدخل المجموع. تُعاد الحسابات تلقائياً عند تغيير أي كلان · آخر تحديث ${upd}</p></div>`}
 function viewChannel(id){const c=byId(id);if(!c)return `<div class="empty">القناة غير موجودة في قاعدة الموقع</div>`;
 const k=clanOf(c);
 return `<div class="fade">${profileHead(c)}${officialKpis(c)}
@@ -858,8 +905,8 @@ const[ia,ib]=await Promise.all([load(av(a)),load(av(b))]);
 const team=(c,im,cx,color)=>{x.strokeStyle=color;x.lineWidth=3;x.beginPath();x.roundRect(cx-255,110,510,300,24);x.stroke();
 if(im){x.save();x.beginPath();x.arc(cx,205,58,0,7);x.clip();x.drawImage(im,cx-58,147,116,116);x.restore()}
 x.fillStyle="#eef2f9";x.font="700 38px 'IBM Plex Sans Arabic',sans-serif";x.fillText(c.name,cx,305);
-x.fillStyle=color;x.font="700 34px 'IBM Plex Sans Arabic',sans-serif";x.fillText(fmt(c.subs)+" مشترك",cx,355);
-x.font="500 30px 'IBM Plex Sans Arabic',sans-serif";x.fillText(fmt(c.views)+" مشاهدة · #"+rankOf(c,clans,k=>k.subs),cx,395)};
+x.fillStyle=color;x.font="700 34px 'IBM Plex Sans Arabic',sans-serif";const agg=clanAgg(c);x.fillText(fmt(agg.subs.total)+" مشترك أعضاء",cx,355);
+x.font="500 30px 'IBM Plex Sans Arabic',sans-serif";x.fillText(fmt(agg.views.total)+" مشاهدة أعضاء · "+agg.creators+" صانعاً",cx,395)};
 team(a,ia,300,"#f5c451");team(b,ib,900,"#a78bfa");
 const rows=metrics.slice(0,6);rows.forEach((m,i)=>{const y=470+i*42;x.font="600 27px 'IBM Plex Sans Arabic',sans-serif";
 x.fillStyle=cmpWinner(m)===0?"#f5c451":"#eef2f9";x.fillText(m.fmt(m.a),300,y);
@@ -867,7 +914,7 @@ x.fillStyle="#93a3bd";x.font="500 24px 'IBM Plex Sans Arabic',sans-serif";x.fill
 x.fillStyle=cmpWinner(m)===1?"#a78bfa":"#eef2f9";x.font="600 27px 'IBM Plex Sans Arabic',sans-serif";x.fillText(m.fmt(m.b),900,y)});
 x.fillStyle="#f5c451";x.font="700 34px 'IBM Plex Sans Arabic',sans-serif";
 x.fillText(champion?"🏆 يتفوق "+champion.name+"  "+score[0]+" — "+score[1]:"🏆 تعادل  "+score[0]+" — "+score[1],600,745);
-x.fillStyle="#93a3bd";x.font="500 24px 'IBM Plex Sans Arabic',sans-serif";x.fillText("ClanStats · clanstats.pages.dev · أرقام رسمية من يوتيوب",600,782);
+x.fillStyle="#93a3bd";x.font="500 24px 'IBM Plex Sans Arabic',sans-serif";x.fillText("ClanStats · clanstats.pages.dev · مجاميع أعضاء بأرقام رسمية",600,782);
 const blob=await new Promise(res=>cv.toBlob(res,"image/png"));if(!blob)return;
 const file=new File([blob],"clanstats-"+a.id+"-vs-"+b.id+".png",{type:"image/png"});
 if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({title:"مقارنة "+a.name+" ضد "+b.name,files:[file]});return}catch(e){if(e.name==="AbortError")return}}
